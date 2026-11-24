@@ -12,16 +12,30 @@
     "fileReadFailed": "No se pudo leer el archivo",
     "unrecognizedLangCodes": "Códigos de idioma no reconocidos: {codes}",
     "ignoredLangCodes": "Se ignoraron códigos de idioma no reconocidos: {codes}",
+    "ignoredSourceLangCodes": "Se ignoraron códigos de idioma destino iguales al idioma de origen: {codes}",
     "partialExportFailed": "No se pudieron exportar algunos idiomas: {items}",
     "userGuide": "Guía de Usuario",
-    "apiKeyPrivacy": "Se guarda solo en este navegador; nunca se sincroniza con un servidor.",
+    "apiKeyPrivacy": "Se guarda en este navegador y se envía al servicio elegido. Si se usa un proxy integrado o personalizado, este recibe la clave y el texto.",
     "dragAndDropText": "Haz clic o arrastra un archivo aquí para subir",
+    "dropFilesHere": "Suelta los archivos aquí",
+    "uploadFile": "Subir",
     "supportedFormats": "Formatos soportados:",
+    "unsupportedFileFormat": "Formato de archivo no compatible: {files} (compatibles: {formats})",
     "configuration": "Configuración",
     "operation": "Operación",
     "optional": "Opcional",
     "pleaseWait": "Por favor espera...",
-    "pasteUploadContent": "O escribe/pega texto aquí",
+    "batchProcessing": "Procesando {current}/{total}: {fileName}",
+    "batchResult": "Lote completado. Se generaron {exported} de {total} archivos.",
+    "browserDownloadRequested": "Enviado al navegador para descargar: {fileName}",
+    "emptyResult": "Procesamiento completado. El resultado está vacío.",
+    "loadExample": "Cargar Ejemplo",
+    "fileEncoding": "Codificación del archivo",
+    "resetDefaults": "Restaurar Predeterminados",
+    "selectPreset": "Seleccionar preset",
+    "lineCount": "{count} líneas",
+    "apiKey": "Clave de API",
+    "pasteUploadContent": "Escribe o pega texto, o arrastra y suelta archivos aquí",
     "example": "Ejemplo",
     "sourceLanguage": "Idioma Origen",
     "targetLanguage": "Idioma Destino",
@@ -81,7 +95,7 @@
     "sameLanguageTarget": "Idiomas origen y destino iguales; destino ajustado automáticamente a",
     "sameLanguageSource": "Idiomas origen y destino iguales; origen ajustado automáticamente a",
     "enterApiKey": "Introduce clave API o cambia a API Gratuita.",
-    "enterApiUrl": "Por favor, configura la URL de API en «Más ajustes del Provider».",
+    "enterApiUrl": "Por favor, configura la URL de API en «Ajustes del servicio de traducción».",
     "serviceUnavailable": "{service} no está disponible temporalmente: comprueba la red y la dirección del servicio, inténtalo más tarde o cambia a otro servicio de traducción.",
     "serviceUnavailableSwitched": "{service} no está disponible temporalmente: se cambió automáticamente a {fallback}. Compruébalo y vuelve a seleccionarlo en los ajustes si quieres seguir usándolo.",
     "noFileUploaded": "Por favor sube un archivo primero.",
@@ -89,7 +103,6 @@
     "noSourceText": "Por favor introduce o pega texto.",
     "textExtracted": "Texto extraído, ",
     "sourceArea": "Área Entrada",
-    "resultArea": "Área Resultado",
     "translationMode": "Modo Traducción",
     "textProcessed": "Procesamiento Completo",
     "updateCount": "Entradas actualizadas",
@@ -105,6 +118,9 @@
     "replaceText": "Reemplazar Texto",
     "generateJson": "Generar JSON",
     "exportSettingTooltip": "Exportar configuración a archivo",
+    "exportSettingsShare": "Exportar ajustes para compartir",
+    "exportSettingsBackup": "Copia con credenciales",
+    "exportSettingsBackupWarning": "Este archivo contiene claves API y ajustes de conexión en texto plano. Guárdelo en un lugar privado.",
     "importSettingTooltip": "Importar configuración desde archivo",
     "exportSettingSuccess": "Ajustes exportados",
     "exportSettingError": "Fallo al exportar, reintenta",
@@ -115,6 +131,13 @@
     "removeCharsAfterTranslationTooltip": "Eliminar automáticamente caracteres especificados tras traducir (separar con espacios)",
     "search": "Buscar",
     "noMatches": "Sin herramientas coincidentes",
+    "selectAllSupported": "Seleccionar todas las disponibles ({count})",
+    "zipMultiLanguage": "Descargar en un ZIP",
+    "zipMultiLanguageTooltip": "En modo multiidioma, empaqueta todas las traducciones de este archivo en un ZIP. Evita que el navegador bloquee una serie de descargas separadas; un ZIP por archivo de origen.",
+    "zipExported": "ZIP exportado: {fileName} ({count} archivos)",
+    "zipExportedToFolder": "Guardado en {dir}: {fileName} (ZIP, {count} archivos)",
+    "zipTooLarge": "El resultado estimado es de unos {size} MB, por encima del límite de {limit} MB para empaquetar; se descargan los archivos por separado. Tu navegador puede bloquear las descargas múltiples; permítelas para esta página o define una carpeta de exportación.",
+    "zipExportFailed": "Falló la exportación ZIP y también el guardado individual de los archivos: {error}",
     "clearAll": "Limpiar todo",
     "cancel": "Cancelar",
     "apply": "Aplicar",
@@ -128,7 +151,7 @@
     "requestTimeoutSec": "Tiempo de espera",
     "requestTimeoutSecTooltip": "Espera máxima por solicitud (segundos). El pensamiento de LLM tarda más; se recomiendan 180 s o más.",
     "customExportFilename": "Patrón de nombre de archivo",
-    "customExportFilenameTooltip": "'{'name'}' = nombre original, '{'lang'}' = idioma, '{'ext'}' = extensión, '{'date'}' = fecha, '{'time'}' = hora; en modo multiidioma se agrega '{'lang'}' automáticamente para evitar conflictos de nombres",
+    "customExportFilenameTooltip": "'{'name'}' = nombre original, '{'lang'}' = código de idioma, '{'langName'}' = nombre del idioma (los espacios y paréntesis se convierten en guiones bajos), '{'ext'}' = extensión, '{'date'}' = fecha, '{'time'}' = hora; en modo multiidioma se agrega '{'lang'}' automáticamente para evitar conflictos de nombres. Los nombres de idioma no son códigos ISO, así que los servidores multimedia podrían no detectar el idioma: usa '{'lang'}' cuando eso importe.",
     "partialFailureTitle": "{count} línea(s) fallaron",
     "partialFailureDesc": "Esas líneas conservan el texto original, así que la estructura del archivo está intacta. Reintentar solo las reenvía; el resto sale de la caché.",
     "partialFailureWhy": "Habitual en servicios gratuitos y autoalojados; casi nunca es tu configuración.",
@@ -148,7 +171,7 @@
     "apiStatusFailed": "Fallo de conexión",
     "apiStatusTimeout": "Tiempo de conexión agotado",
     "testConnection": "Probar conexión",
-    "moreProviderSettings": "Más ajustes del Provider",
+    "translationServiceSettings": "Ajustes del servicio de traducción",
     "networkUnavailable": "El servicio de traducción está temporalmente inaccesible — podría ser un problema de red o el servicio está teniendo un percance. Inténtalo de nuevo más tarde o cambia a otro servicio de traducción.",
     "translationTimeout": "La solicitud de traducción agotó el tiempo de espera — podría ser una red lenta o el servicio está tardando demasiado en responder. Inténtalo de nuevo más tarde o cambia a otro servicio de traducción.",
     "translationTimeoutLocal": "Se agotó el tiempo de espera de la traducción con el modelo local. Causas habituales: la concurrencia supera las ranuras paralelas de tu servidor local y las solicitudes esperan en cola hasta agotar el tiempo; o el modelo se queda en un bucle repetitivo (normalmente por un idioma de origen incorrecto). Reduce «Parámetros de llamada → Líneas simultáneas» en este servicio o aumenta «Ajustes Avanzados → Tiempo de espera», y comprueba que el idioma de origen coincida con el texto real.",
@@ -178,14 +201,12 @@
     "errorHint429": "Límite de solicitudes superado, inténtalo más tarde",
     "errorHint456": "Cuota de traducción agotada para este período",
     "errorHint5xx": "Error del servidor, inténtelo más tarde",
-    "errorHintRelay": "Error de red (posiblemente CORS): active \"Relé API\" en «Más ajustes del Provider»",
-    "errorHintRelay403": "La API devolvió 403 Forbidden: active \"Relé API\" en «Más ajustes del Provider»",
+    "errorHintRelay": "Error de red (posiblemente CORS): active \"Relé API\" en «Ajustes del servicio de traducción»",
+    "errorHintRelay403": "La API devolvió 403 Forbidden: active \"Relé API\" en «Ajustes del servicio de traducción»",
     "errorHintCors": "No se puede conectar con esta dirección: compruebe la dirección y que el servicio permita solicitudes de origen cruzado (CORS). Las pasarelas autoalojadas y los modelos locales deben habilitarlo, o use su propio Relé API",
     "errorHintGeminiKey": "No se puede conectar con Gemini: compruebe primero su red (algunas redes no pueden acceder directamente a los servicios de Google). Si la red funciona, desde el 19 de junio de 2026 Google rechaza las claves API sin restricciones — regenere su clave en AI Studio (restringida por defecto) o añada una restricción de Gemini API a la clave antigua en la consola de Google Cloud",
     "rateLimitCooldown": "Límite de solicitudes alcanzado — pausa breve, se reintentará automáticamente",
     "faqHeading": "Preguntas frecuentes",
-    "homeIndexEyebrow": "Índice",
-    "homeCategoryEyebrow": "{n} categorías",
     "openNavigation": "Abrir navegación",
     "goHome": "Ir a la página de inicio",
     "primaryNav": "Navegación principal",
@@ -197,16 +218,33 @@
     "selectLanguage": "Seleccionar idioma",
     "noMatchFound": "Sin resultados",
     "backToTop": "Volver arriba",
-    "exportOptions": "Opciones de exportación"
+    "exportOptions": "Opciones de exportación",
+    "searchToolsPlaceholder": "Buscar herramientas o formatos (SRT, Markdown, JSON)...",
+    "quickJump": "Acceso rápido",
+    "recentTools": "Usadas recientemente",
+    "pinnedTools": "Fijadas",
+    "pinTool": "Fijar herramienta",
+    "unpinTool": "Desfijar herramienta",
+    "featuredTranslation": "Traducción con IA",
+    "trustOpenSource": "Gratis y de código abierto",
+    "trustLocalFirst": "Procesamiento local en el navegador",
+    "trustMultiEngine": "Más de 30 motores de IA",
+    "footerTagline": "Gratis y de código abierto · Procesamiento local en tu navegador",
+    "commandPaletteHint": "↑↓ Navegar · Enter Abrir · Esc Cerrar",
+    "progressProbing": "Comprobando conexión…",
+    "progressRateLimited": "Límite alcanzado, pausando…",
+    "resumeTranslation": "Reanudar traducción",
+    "retranslate": "Traducir de nuevo",
+    "batchFilesExported": "{count} archivos exportados"
   },
   "tools": {
     "subtitleTranslator": {
       "title": "Traductor Subtítulos",
-      "description": "Traducción por lote SRT, ASS, SSA, VTT, SBV, LRC. 120+ idiomas."
+      "description": "Traducción por lote SRT, ASS, SSA, VTT, SBV, LRC. 130+ idiomas."
     },
     "jsonTranslate": {
       "title": "Traductor JSON i18n",
-      "description": "Traducción por lote de archivos de idioma i18n, con coincidencia JSONPath y mapeo de claves"
+      "description": "Traducción por lote de archivos de idioma i18n, con coincidencia JSONPath y mapeo de campos"
     },
     "mdTranslator": {
       "title": "Traductor Markdown",
@@ -228,11 +266,11 @@
       "faq": [
         {
           "q": "Mi TXT descargada tiene formato desordenado — ¿qué problemas puede corregir esta herramienta?",
-          "a": "Corrige 7 problemas comunes de TXT de novela web: párrafos cortados en líneas cortas, líneas en blanco sobrantes al final de párrafo, títulos de capítulo sin salto de línea, falta de sangría, líneas de anuncios mezcladas, espacios inconsistentes, caracteres Tradicional/Simplificado mezclados. Funciona para copiar/pegar desde el navegador, TXT exportado de Word y otras fuentes. Marca las reglas que necesites para corrección masiva en un solo paso; cada regla también puede activarse individualmente. Admite novelas de más de 3 millones de caracteres sin ralentización."
+          "a": "Corrige 7 problemas comunes de TXT de novela web: párrafos cortados en líneas cortas, líneas en blanco sobrantes al final de párrafo, títulos de capítulo sin salto de línea, falta de sangría, líneas de anuncios mezcladas, espacios inconsistentes, caracteres Tradicional/Simplificado mezclados. Funciona para copiar/pegar desde el navegador, TXT exportado de Word y otras fuentes. Marca las reglas que necesites para corrección masiva en un solo paso; cada regla también puede activarse individualmente. El tiempo de procesamiento depende de la longitud del texto, la configuración y el dispositivo."
         },
         {
           "q": "¿Puede el TXT formateado usarse directamente con Kindle, FBReader y otros lectores de e-books?",
-          "a": "El TXT procesado cumple los requisitos de formato de Kindle (Send-to-Kindle), Kobo, Tagus y FBReader. Activar 'Dividir capítulos' añade una línea en blanco antes de cada capítulo para que Kindle genere automáticamente un índice. Para Kobo o Tagus, convierte primero a EPUB con Calibre para mejor experiencia de TOC. Los usuarios de TTS pueden activar 'Eliminar líneas duplicadas' y 'Filtro de contenido' para evitar que se lean los anuncios."
+          "a": "Importa el TXT formateado con Send to Kindle. El formato de capítulos ajusta los títulos y saltos de línea. Para obtener un índice navegable, crea un EPUB con navegación."
         },
         {
           "q": "Mi novela web está en chino tradicional (Taiwán/Hong Kong) y quiero leerla en simplificado, o quiero que los nombres de personas y lugares no se conviertan por error. ¿Qué hago?",
@@ -240,7 +278,7 @@
         },
         {
           "q": "¿Puede la herramienta eliminar accidentalmente texto o diálogos? ¿Cómo funciona la detección de duplicados?",
-          "a": "La detección de duplicados solo apunta a contenido que aparece de forma idéntica en líneas consecutivas (p. ej. un anuncio repetido). Las respuestas cortas de personajes nunca se eliminan, ya que el algoritmo detecta repetición consecutiva, no duplicados en una sola línea. Haz una copia de seguridad del original antes de procesar; un cambio en el recuento de palabras inferior al 5% confirma la seguridad. La división en capítulos usa regex para patrones comunes como 'Capítulo X'."
+          "a": "La eliminación de duplicados contiguos combina líneas idénticas, incluso diálogos repetidos. Al combinar títulos de capítulos se conservan las partes marcadas y las líneas entre títulos repetidos, salvo los números de página. La limpieza de anuncios reconoce marcas de agua y frases promocionales comunes. Antes de exportar un lote, puedes revisar el texto y el orden de los capítulos en la vista individual."
         },
         {
           "q": "¿Se sube mi novela a un servidor?",
@@ -253,7 +291,7 @@
         "Detección de líneas duplicadas adyacentes (las líneas consecutivas idénticas se eliminan, p. ej. banners publicitarios repetidos)",
         "Sangría de primera línea (2 caracteres), eliminación de líneas en blanco sobrantes y reparación de líneas cortas mal divididas",
         "Conversión tradicional-a-simplificado, normalización de espacios ancho completo/medio",
-        "Maneja novelas de más de 3 millones de caracteres con procesamiento rápido",
+        "Procesa novelas largas de unos 3 millones de caracteres",
         "Compatible con Kindle Send-to-Email, Kobo, Tagus y Moon+ Reader"
       ]
     },
@@ -263,7 +301,7 @@
     },
     "dataBatch": {
       "title": "Procesador de datos por lotes",
-      "description": "Procesamiento por lotes de datos Excel — deduplicación, extracción por columnas, fusión, reglas encadenadas"
+      "description": "Pega los datos de una tabla para eliminar duplicados según las dos primeras columnas y extraer la tercera. Si la segunda columna contiene Approved, la tercera también se tiene en cuenta al eliminar duplicados."
     },
     "textJoiner": {
       "title": "Unificador de Texto",
@@ -282,7 +320,7 @@
       "description": "Mapeo y migración de valores con JSONPath"
     },
     "jsonValueSwapper": {
-      "title": "Intercambiador Valor JSON",
+      "title": "Intercambiador de Valores de Campos JSON",
       "description": "Intercambiar valores de dos campos en un clic"
     },
     "jsonNodeInserter": {
@@ -311,7 +349,7 @@
     },
     "braceExpander": {
       "title": "Expansor de llaves",
-      "description": "Expande una plantilla en una lista completa, sintaxis de bash"
+      "description": "Expande una plantilla en una lista completa, compatible con la expansión de llaves de Bash"
     }
   },
   "navigation": {
@@ -333,7 +371,7 @@
     "title": "ToolsByAI | Herramientas de Traducción y Dev con IA",
     "description": "ToolsByAI: 20 herramientas open source para traducir subtítulos, Markdown y JSON i18n. Sin instalación, en el navegador.",
     "homeTitle": "Suite ToolsByAI",
-    "homeDescription": "20 herramientas para traducción, texto, JSON y conversión de datos. Impulsa la eficiencia de desarrolladores y creadores.",
+    "homeDescription": "Procesa textos y archivos por lotes y ahorra tiempo en correcciones línea por línea y tareas de copiar y pegar.",
     "ogTitle": "ToolsByAI | Herramientas de Traducción y Dev con IA",
     "ogDescription": "ToolsByAI: 20 herramientas open source para traducir subtítulos, Markdown y JSON i18n. Sin instalación, en el navegador."
   },
@@ -344,8 +382,13 @@
     "failure": "Fallo al copiar, copia manualmente"
   },
   "NovelProcessor": {
+    "desktopReading": "¿Quieres leer novelas TXT directamente? Prueba <link>Shuzhai</link>, un lector de escritorio de código abierto.",
+    "autoEncoding": "Detección automática",
+    "reloadEditedSource": "¿Volver a decodificar el archivo original y reemplazar tus cambios?",
     "processFailed": "Error en el procesamiento",
-    "description": "Diseñado para formatear textos de novelas web chinas, corrige problemas de diseño de novelas chinas descargadas con un clic. Funciones: saltos de línea inteligentes, división en capítulos 第X章, sangría de párrafos, conversión Tradicional/Simplificado, eliminación de líneas duplicadas y filtrado de contenido basura — para convertir texto desordenado en contenido limpio y legible.",
+    "conversionLoadFailed": "No se pudo cargar el diccionario de conversión. El texto original se conserva. Comprueba la conexión y vuelve a iniciar el procesamiento. Copia el texto antes de recargar la página.",
+    "chapterSingleFileOnly": "Los atajos de capítulos solo se aplican a un texto.",
+    "description": "Ajusta los saltos de línea, la sangría y los títulos de capítulo de novelas chinas. También puedes eliminar líneas duplicadas o filtrar por palabra clave.",
     "errorNoFile": "Por favor, sube un archivo a procesar",
     "infoNoChapters": "No se detectaron títulos de capítulo válidos, reordenación no disponible",
     "reorderComplete": "Reordenación de capítulos completada ({chapters} capítulos)",
@@ -368,8 +411,7 @@
     "conversionNone": "Ninguno",
     "specialStartLabel": "Inicios de línea que no se unen",
     "hintSpecialStart": "Las líneas que comiencen con este texto no se fusionarán con el párrafo anterior",
-    "specialStartPlaceholder": "p. ej. título, prólogo...",
-    "specialStartAria": "Inicios de línea que no se unen",
+    "specialStartPlaceholder": "p. ej. Prólogo",
     "filterLabel": "Filtro de contenido",
     "hintFilter": "Elimina las líneas que contengan estas palabras clave",
     "filterPlaceholder": "Palabras clave de filtro (separadas por comas)",
@@ -382,7 +424,14 @@
     "chapterSplitDone": "División de capítulos completada",
     "chapterSplitBtn": "Dividir capítulos",
     "tooltipChapterReorder": "Reordenación de capítulos: reordena toda la novela según los números de capítulo",
-    "chapterReorderBtn": "Reordenar capítulos"
+    "chapterReorderBtn": "Reordenar capítulos",
+    "chaptersDetected": "{count, plural, one {# capítulo} other {# capítulos}} detectados",
+    "noChaptersDetected": "No se detectaron títulos de capítulo",
+    "chaptersOutOfOrder": "Capítulos desordenados",
+    "garbledDetected": "Caracteres corruptos detectados; prueba cambiar la codificación",
+    "noInlineChapters": "No hay títulos de capítulo en línea que dividir",
+    "processSummary": "Procesado: {beforeLines} → {afterLines} líneas · {beforeChars} → {afterChars} caracteres",
+    "resetDefaultsDone": "Configuración restablecida a los valores predeterminados"
   },
   "ProtectedRuleManager": {
     "drawerTitle": "Reglas de reemplazo personalizadas",
@@ -451,7 +500,6 @@
   },
   "NotFound": {
     "title": "Página no encontrada",
-    "description": "La página que visitaste no existe o ha sido movida.",
-    "goHome": "Volver al inicio"
+    "description": "La página que visitaste no existe o ha sido movida."
   }
 }

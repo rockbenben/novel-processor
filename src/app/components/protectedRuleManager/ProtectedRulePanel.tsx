@@ -15,6 +15,9 @@ interface ProtectedRulePanelProps {
    *  (e.g. novel-processor with conversion turned off), pass a localized hint
    *  string here. Rendered as a subtle warning beneath the toggle row. */
   inactiveHint?: React.ReactNode;
+  /** Optional control block pinned at the top of the panel body (e.g. novel-processor's
+   *  conversion direction Segmented), kept un-dimmed regardless of rule toggle state. */
+  topContent?: React.ReactNode;
 }
 
 /**
@@ -25,7 +28,7 @@ interface ProtectedRulePanelProps {
  * apply protectedDict during OpenCC conversion). i18n via the shared
  * "ProtectedRuleManager" namespace.
  */
-const ProtectedRulePanel = ({ enabled, onEnabledChange, s2tCount, t2sCount, onOpenDrawer, inactiveHint }: ProtectedRulePanelProps) => {
+const ProtectedRulePanel = ({ enabled, onEnabledChange, s2tCount, t2sCount, onOpenDrawer, inactiveHint, topContent }: ProtectedRulePanelProps) => {
   const t = useTranslations("ProtectedRuleManager");
   const { token } = theme.useToken();
   const totalCount = s2tCount + t2sCount;
@@ -45,6 +48,12 @@ const ProtectedRulePanel = ({ enabled, onEnabledChange, s2tCount, t2sCount, onOp
         </Tooltip>
       }>
       <Flex vertical gap="small">
+        {topContent && (
+          <div style={{ borderBottom: `1px solid ${token.colorBorderSecondary}`, paddingBottom: 10 }}>
+            {topContent}
+          </div>
+        )}
+
         {showInactiveHint && (
           <Flex align="center" gap={6}>
             {/* var() 而非 token.colorWarning：实测这个图标在亮色主题下会拿到暗色那套

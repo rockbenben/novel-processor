@@ -1,42 +1,24 @@
-import { splitTextIntoLines, compressNewlines, chapterPattern, isChapterTitleLine, detectChapterUnit, normalizeNewlines, toHalfWidth, cleanLines, filterLines, splitParagraph, dedupeAdjacentLines, isSeparatorBar, escapeRegExp, pureNumberRegex, novelSectionHeaderRegex, specialLineStartRegex, numberStartRegex, punctuationEndRegex, numberEndRegex, CHAPTER_MARKERS } from "@/app/utils";
+import { splitTextIntoLines, compressNewlines, isChapterTitleLine, isChapterTitleTooLong, detectChapterUnit, pricePrefix, normalizeNewlines, toHalfWidth, cleanLines, filterLines, splitParagraph, dedupeAdjacentLines, isSeparatorBar, escapeRegExp, pureNumberRegex, novelSectionHeaderRegex, specialLineStartRegex, numberStartRegex, punctuationEndRegex, numberEndRegex, CHAPTER_MARKERS, CHAPTER_TITLE_MAX_LEN } from "@/app/utils";
 
-// 章节标题判定（标题正则 + 长度/标点约束）统一收在 utils/regex.ts 的 isChapterTitleLine
-const isTitleLine = isChapterTitleLine;
-
-// 提取“第X<标记>”里的结构标记（章/节/卷/集/幕/回/部/篇）；无则 null（英文 / 纯数字标题等）
-const chapterMarker = (s: string): string | null => {
-  // 数字类与 extractChapterOrder/chineseNumeralToNumber 对齐:含 万/萬 与大写
-  // 数字(壹贰…拾佰仟)—— 否则「第一万章」「第壹拾章」取不到标记,同号去重
-  // 在万级和大写章节上静默失效。
-  const m = s.match(/第\s*[〇零一二三四五六七八九十百千万两壹贰叁肆伍陆柒捌玖拾佰仟萬\d]+\s*([章节卷集幕回部篇])/);
-  return m ? m[1] : null;
+// 只折叠章节、栏目及广告规则涉及的字形。逐字替换保留匹配下标，裁剪时仍使用原文。
+const matchingVariants: Record<string, string> = {
+  節: "节", 冊: "册", 捲: "卷", 迴: "回", 兩: "两", 萬: "万", 貳: "贰", 參: "叁", 叄: "叁", 陸: "陆",
+  語: "语", 頁: "页", 終: "终", 後: "后", 記: "记", 錄: "录", 聲: "声", 課: "课", 憶: "忆", 顧: "顾",
+  應: "应", 頭: "头", 來: "来", 過: "过", 賽: "赛", 遊: "游", 張: "张", 簡: "简", 創: "创", 標: "标", 籤: "签",
+  請: "请", 瀏: "浏", 覽: "览", 無: "无", 盜: "盗", 費: "费", 書: "书", 發: "发", 關: "关",
+  複: "复", 復: "复", 製: "制", 號: "号", 鍵: "键", 訂: "订", 獎: "奖", 轉: "转", 說: "说",
+  讀: "读", 絲: "丝", 廣: "广", 閱: "阅", 閲: "阅", 聯: "联", 員: "员", 該: "该", 資: "资", 權: "权",
+  歸: "归", 僅: "仅", 個: "个", 學: "学", 習: "习", 載: "载", 時: "时", 觀: "观", 畢: "毕",
+  刪: "删", 內: "内", 網: "网", 從: "从", 別: "别", 購: "购", 買: "买", 謝: "谢", 對: "对",
+  絕: "绝", 覺: "觉", 碼: "码", 試: "试", 筆: "笔", 閣: "阁", 電: "电", 於: "于", 絡: "络",
+  訪: "访", 問: "问", 間: "间", 盡: "尽", 蝟: "猬", 貓: "猫", 蘿: "萝", 飛: "飞", 盧: "卢",
+  瀘: "泸", 縱: "纵", 晉: "晋", 輸: "输", 臺: "台", 點: "点", 夢: "梦", 橫: "横",
+  備: "备", 機: "机",
 };
-
-// 两个标题是否属于同一章：文本相同；或章节号相同且结构标记一致（避免第3卷与第3章因序号相同被误判同章）。
-// 无结构标记的标题(英文/纯数字,chapterMarker 均为 null)不能只靠 null===null
-// 判同章 —— "5. Apples" 与 "5. Oranges" 只是序号巧合相同,误判会让合并逻辑
-// 把靠前整章(标题+正文)静默删除。去掉序号前缀后剩余文本须实质相同。
-const stripOrderPrefix = (s: string): string =>
-  s
-    .replace(/^(?:chapter|ch)\.?\s*(?:\d+|[ivxlcdm]+)\s*[.、:：\-]?\s*/i, "")
-    .replace(/^\s*(?:\d+|[ivxlcdm]+)\s*[.、．:：\-)\]】]?\s*/i, "")
-    .trim()
-    .toLowerCase();
-
-const isSameChapter = (a: string, b: string): boolean => {
-  const ta = a.trim();
-  const tb = b.trim();
-  if (ta === tb) return true;
-  const oa = extractChapterOrder(ta);
-  const ob = extractChapterOrder(tb);
-  if (oa === null || ob === null || oa !== ob) return false;
-  const ma = chapterMarker(ta);
-  const mb = chapterMarker(tb);
-  if (ma !== mb) return false;
-  // 「第5章 初遇」vs「第5章 初遇(修)」:结构标记 + 同号 → 同章(标题修订)
-  if (ma !== null) return true;
-  return stripOrderPrefix(ta) === stripOrderPrefix(tb);
-};
+const matchingVariantRegex = new RegExp(`[${Object.keys(matchingVariants).join("")}]`, "g");
+const normalizeMatchingText = (text: string) => text.replace(matchingVariantRegex, (char) => matchingVariants[char]);
+const normalizeChapterText = (text: string) => normalizeMatchingText(toHalfWidth(text));
+const detectNovelChapterUnit = (lines: string[]) => detectChapterUnit(lines, normalizeChapterText);
 
 // 将中文数字转为阿拉伯数字（支持到万级,含大写数字）。
 // 万级与大写(壹贰叁…拾佰仟萬)必须支持:chapterTitleRegex 接受这些字符,
@@ -108,113 +90,147 @@ export const romanToInt = (s: string): number | null => {
   return has ? res : null;
 };
 
-// 从章节标题提取顺序号
-export const extractChapterOrder = (title: string): number | null => {
-  // 常见：第十二章 / 第12章 / 第一万章 / 第壹拾章 / Chapter 5 / CH 5
-  const m = title.match(/第([〇零一二三四五六七八九十百千万两壹贰叁肆伍陆柒捌玖拾佰仟萬\d]+)\s*[章节卷集幕回部篇]/);
-  if (m) {
-    // 纯数字与混合写法("1万"、"2万3千")统一走 chineseNumeralToNumber:
-    // 旧的 /\d+/ 短路只取首段数字,单位被丢弃("第1万章" → 1)。
-    const cn = chineseNumeralToNumber(m[1]);
-    if (cn !== null) return cn;
-  }
-  const en = title.match(/\b(?:chapter|ch)\.?\s*(\d+)\b/i);
-  if (en) return parseInt(en[1], 10);
+const chineseChapterPrefix = /^(?:(?:正文卷?|番外篇?)\s*)?第?\s{0,4}([\d〇零一二两三四五六七八九十百千万萬壹贰叁肆伍陆柒捌玖拾佰仟]+)\s{0,4}([章节卷集幕回部篇册])/;
+const englishChapterPrefix = /^(?:chapter|ch)\.?\s*(\d+|[ivxlcdm]+)(?=$|[\s.、:：\-—])/i;
+const numericChapterPrefix = /^\d{1,5}(?=[:：,.，． 、_—\-【])/;
+const frontMatter = /^(?:序章|序言|引子|前言|卷首语|扉页|楔子)/;
+const backMatter = /^(?:终章|后记|附录|尾声|番外)/;
+const volumeLabel = /^(?:正文卷|[上中下][部册])(?=$|[\s：:])/;
+const chapterPart = /[（(]([上中下])(?:篇|部)?[）)]/;
 
-  const roman = title.match(/\b(?:chapter|ch)\.?\s*([ivxlcdm]+)\b/i);
-  if (roman) {
-    const r = romanToInt(roman[1]);
-    if (r !== null) return r;
-  }
+type ChapterNumber = { order: number | null; marker: string | null; end: number };
+type ChapterTitle = ChapterNumber & { text: string; section: "volume" | "front" | "back" | null };
 
-  // 带编号的前后置标记标题(番外1/后记2):编号是番外自身的序列,不是正文
-  // 章节号 —— anyNum 兜底会让「番外1」拿到 order=1,reorder 按同号排进第一、
-  // 二章之间(静默内容易位)。返回 null 走「前置留前/后置排后」通道。
-  // 「番外第三章」由上方第X章分支先行命中,不进此守卫。
-  if (/^\s*(?:序章|序言|引子|前言|卷首语|扉页|楔子|终章|后记|附录|尾声|番外)/.test(title)) return null;
-  const anyNum = title.match(/\d+/);
-  if (anyNum) return parseInt(anyNum[0], 10);
-  return null;
+const readChapterNumber = (normalized: string): ChapterNumber | null => {
+  const chinese = normalized.match(chineseChapterPrefix);
+  if (chinese) {
+    return { order: chineseNumeralToNumber(chinese[1]), marker: chinese[2], end: chinese[0].length };
+  }
+  if (frontMatter.test(normalized) || backMatter.test(normalized)) return null;
+  const english = normalized.match(englishChapterPrefix);
+  if (english) {
+    const ordinal = english[1];
+    const order = /^\d/.test(ordinal) ? Number(ordinal) : romanToInt(ordinal);
+    return { order, marker: null, end: english[0].length };
+  }
+  const numeric = normalized.match(numericChapterPrefix)?.[0];
+  return numeric && !pricePrefix.test(normalized) ? { order: Number(numeric), marker: null, end: numeric.length } : null;
+};
+
+export const extractChapterOrder = (title: string): number | null =>
+  readChapterNumber(normalizeChapterText(title.trim()))?.order ?? null;
+
+const parseChapterTitle = (line: string, unit: string | null): ChapterTitle | null => {
+  const text = line.trim();
+  if (!text || isChapterTitleTooLong(text)) return null;
+  const normalized = normalizeChapterText(text);
+  const number = readChapterNumber(normalized);
+  const english = englishChapterPrefix.test(normalized);
+  const numberedBook = number?.marker === "册" && /^第/.test(normalized) && /^(?:$|[\s：:])/.test(normalized.slice(number.end));
+  if (!english && !numberedBook && !isChapterTitleLine(normalized, unit)) return null;
+
+  let section: ChapterTitle["section"] = null;
+  if (frontMatter.test(normalized)) section = "front";
+  else if (backMatter.test(normalized)) section = "back";
+  else if (number?.marker === "卷" || number?.marker === "册" || (!number && volumeLabel.test(normalized))) section = "volume";
+
+  return { text, order: number?.order ?? null, marker: number?.marker ?? null, end: number?.end ?? 0, section };
+};
+
+const isSameChapter = (a: ChapterTitle, b: ChapterTitle): boolean => {
+  if (a.text === b.text) return true;
+  if (a.section !== b.section || a.order === null || a.order !== b.order || a.marker !== b.marker) return false;
+  // 普通修订标题可合并，明确分篇的同号标题分别保留。
+  if (a.marker !== null) return a.text.match(chapterPart)?.[1] === b.text.match(chapterPart)?.[1];
+
+  // 「5. Apples」和「5. Oranges」只是序号相同，标题还须一致。
+  const suffix = ({ text, end }: ChapterTitle) => text.slice(end).replace(/^[\s.、．:：\-—)\]】]*/, "").toLowerCase();
+  return suffix(a) === suffix(b);
+};
+
+type Chapter = { heading: ChapterTitle; content: string[]; index: number };
+
+const sortChaptersInVolume = (chapters: Chapter[]): Chapter[] => {
+  const firstNumbered = chapters.findIndex(({ heading }) => heading.section === null && heading.order !== null);
+  const rank = ({ heading, index }: Chapter) => {
+    if (heading.section === "volume") return 0;
+    if (heading.section === "front") return 1;
+    if (heading.section === "back") return 3;
+    if (heading.order !== null) return 2;
+    return firstNumbered === -1 || index < firstNumbered ? 1 : 3;
+  };
+  return chapters.sort((a, b) => {
+    const first = rank(a);
+    const second = rank(b);
+    if (first !== second) return first - second;
+    if (first === 2) return (a.heading.order ?? 0) - (b.heading.order ?? 0) || a.index - b.index;
+    return a.index - b.index;
+  });
 };
 
 export const reorderChaptersByTitle = (text: string): { output: string; chapters: number } => {
   const lines = splitTextIntoLines(text || "");
-  const unit = detectChapterUnit(lines);
-  type Chapter = { title: string; content: string[]; order: number | null; idx: number };
-  const chapters: Chapter[] = [];
-  let current: Chapter | null = null;
+  const unit = detectNovelChapterUnit(lines);
+  let volume: Chapter[] = [];
+  const volumes = [volume];
   const preface: string[] = [];
+  let current: Chapter | null = null;
+  let chapters = 0;
 
   for (const line of lines) {
-    if (isTitleLine(line, unit)) {
-      if (current) chapters.push(current);
-      const order = extractChapterOrder(line) ?? null;
-      current = { title: line, content: [line], order, idx: chapters.length };
+    const heading = parseChapterTitle(line, unit);
+    if (heading) {
+      if (heading.section === "volume" && volume.length) {
+        volume = [];
+        volumes.push(volume);
+      }
+      current = { heading, content: [line], index: volume.length };
+      volume.push(current);
+      chapters++;
+    } else if (current) {
+      current.content.push(line);
     } else {
-      if (!current) preface.push(line);
-      else current.content.push(line);
+      preface.push(line);
     }
   }
-  if (current) chapters.push(current);
 
-  if (chapters.length === 0) {
-    return { output: text, chapters: 0 };
+  if (chapters === 0) return { output: text, chapters };
+
+  const parts = preface.length ? [preface.join("\n")] : [];
+  for (const group of volumes) {
+    for (const chapter of sortChaptersInVolume(group)) parts.push(chapter.content.join("\n"));
   }
-
-  const withIndex = chapters.map((c, i) => ({ ...c, i }));
-  // 无序号章节分两类:出现在首个【有序号】章节之前的(序章/楔子/前言等
-  // 前置内容)留在最前;之后出现的(终章/后记/番外)排到最后。旧实现把
-  // null 一律排到末尾 —— 序章被搬到全书结尾(静默内容易位)。
-  const firstNumbered = chapters.findIndex((c) => c.order !== null);
-  const rank = (c: { order: number | null; i: number }) => (c.order !== null ? 1 : firstNumbered === -1 || c.i < firstNumbered ? 0 : 2);
-  withIndex.sort((a, b) => {
-    const ra = rank(a);
-    const rb = rank(b);
-    if (ra !== rb) return ra - rb;
-    if (ra === 1 && a.order !== b.order) return a.order! - b.order!;
-    return a.i - b.i;
-  });
-
-  const parts: string[] = [];
-  if (preface.length) parts.push(preface.join("\n"));
-  for (const ch of withIndex) parts.push(ch.content.join("\n"));
-
-  const out = compressNewlines(parts.join("\n\n"), 2);
-  return { output: out, chapters: chapters.length };
+  // 章节间的空行会随块移动。文末换行应沿用原文，避免换位后凭空多出一行。
+  const trailingNewlines = normalizeNewlines(text).match(/\n+$/)?.[0] ?? "";
+  const output = compressNewlines(parts.join("\n\n"), 2).replace(/\n+$/, "");
+  return { output: output + trailingNewlines.slice(0, 2), chapters };
 };
 
-// 将未换行的章节标题拆分为“标题 + 换行 + 内容”的形式
-export const splitInlineChapterTitles = (text: string): string => {
-  return splitTextIntoLines(text)
-    .map((line) => {
-      const trimmedLine = line.trim();
-      const match = trimmedLine.match(chapterPattern);
-
-      if (match) {
-        const chapterTitle = match[1].trim();
-        const restContent = match[2].trim();
-
-        // 如果后面内容包含括号，在括号后添加换行（仅作用于第一个右括号）
-        if (restContent.includes(")") || restContent.includes("）")) {
-          return `${chapterTitle} ${restContent.replace(/[)）]/, "$&\n\n")}`;
-        } else {
-          // 寻找第一个空格位置
-          const firstSpaceIndex = restContent.indexOf(" ");
-          if (firstSpaceIndex !== -1) {
-            // 在第一个空格后添加换行
-            return `${chapterTitle} ${restContent.substring(0, firstSpaceIndex)}\n\n${restContent.substring(firstSpaceIndex + 1).trim()}`;
-          } else if (restContent.length > 30) {
-            // 如果内容较长且没有空格，在章节标题后添加换行
-            return `${chapterTitle}\n\n${restContent}`;
-          } else {
-            // 短内容保持原样
-            return `${chapterTitle} ${restContent}`;
-          }
-        }
-      }
-      return line;
-    })
-    .join("\n");
+// 普通空格可能是标题的一部分。只在有明显间隔或标题附注后接完整句子时分行。
+export const splitInlineChapterTitles = (text: string, unit?: string | null): string => {
+  const lines = splitTextIntoLines(text);
+  const chapterUnit = unit === undefined ? detectNovelChapterUnit(lines) : unit;
+  return lines.map((line) => {
+    const trimmed = line.trim();
+    const number = readChapterNumber(normalizeChapterText(trimmed));
+    if (!number) return line;
+    const rest = trimmed.slice(number.end);
+    for (const gap of rest.matchAll(/[ 　]{2,}|\t[ \t　]*|[）)]/g)) {
+      const index = number.end + gap.index;
+      if (index > CHAPTER_TITLE_MAX_LEN * 2) break;
+      const afterParenthesis = /^[）)]/.test(gap[0]);
+      const heading = trimmed.slice(0, index + (afterParenthesis ? 1 : 0)).trimEnd();
+      const body = trimmed.slice(index + gap[0].length).trimStart();
+      if (afterParenthesis && !body.endsWith("。")) continue;
+      if (!body || (!rest.slice(0, gap.index).trim() && !/[。！？.!?]$/.test(body))) continue;
+      if (parseChapterTitle(heading, chapterUnit)) return heading + "\n\n" + body;
+    }
+    // 超过标题长度上限的无空格句子仍可从「第 X 章」后分出。
+    if (number.marker === "章" && trimmed.length > CHAPTER_TITLE_MAX_LEN && /^\p{L}[^\s]*。$/u.test(rest)) {
+      return trimmed.slice(0, number.end) + "\n\n" + rest;
+    }
+    return line;
+  }).join("\n");
 };
 
 // 将每行末尾的数字移除（仅当行长度 >= minLen），偏小说处理语境
@@ -233,11 +249,20 @@ export const stripNovelArtifacts = (text: string): string => {
       // HTML 残留的不间断空格（含可选分号）
       .replace(/&nbsp;?/g, " ")
       .replace(/Added Url/g, "")
-      .replace(/【待续】/g, "")
+      .replace(/【待[续續]】/g, "")
   );
   // 站点版权/导航提示类广告【不在这里】—— 一律走 stripAdLines 的行级线索判据，
   // 本函数只做字符级清洗。
 };
+
+// 网址只吃 URL 安全字符，紧跟其后的汉字仍属于行内容。
+const AD_URL = /(?:https?:\/\/|www\.)[A-Za-z0-9._\-\/:?&%#=~+@]{4,}/gi;
+// 标签和网址必须占据整行，避免把正文里的「下载地址」当成广告起点。
+const AD_URL_LABEL = String.raw`(?:(?:首发)?网址|下载地址|备用(?:网址|地址)|手机站?阅读|更多精校小说尽在[\p{L}\p{N}._-]{1,20}下载)`;
+const AD_URL_LINE = new RegExp(
+  String.raw`^(?:[【\[(（]\s*|[=\-—─═_*#~|]{3,}\s*)?(?:${AD_URL_LABEL}\s*[:：]?\s*)?${AD_URL.source}[\s。！？!】\])）]*$`,
+  "iu",
+);
 
 // 小说正文里几乎不会出现的广告线索；命中处即广告起点。
 // 含「加群 / 加入群聊 / 防盗链 / NBA.com / reference.com」这类字样的正文句必须原样
@@ -255,9 +280,6 @@ const AD_CUES: RegExp[] = [
   /请购买正版书籍|购买正版谢谢合作|支持订阅正版|感谢对作者的支持|拒绝盗版|如果觉得本书不错/,
   /本书由【[^】]{1,12}】整理/,
   /(?:正在)?转码中|转码中[，,]?请稍后再试/,
-  // 网址只吃 URL 安全字符：写成 [^\s，。]{4,} 会把紧跟其后的正文（"https://众人循着方向…"）
-  // 一起吞进"广告跨度"，导致后面的判据误判。
-  /(?:https?:\/\/|www\.)[A-Za-z0-9._\-\/:?&%#=~+@]{4,}/i,
   /笔趣阁|全文字阅读|txt下载|TXT下载|电子书下载/,
   /资源来自于网络|来自网络，仅作|学习交流使用|学习和试读|更多精彩|请访问|最新章节\W{0,3}请?访问/,
   // 旧 stripNovelArtifacts 里"整块拼齐才命中"的多行水印的残余碎片线索：那几条正则
@@ -277,15 +299,15 @@ const AD_CUES: RegExp[] = [
 // 一次粗筛再逐条定位：绝大多数正文行不会命中这条并集，省掉全行逐条扫描。
 const AD_CUE_SOURCES = AD_CUES.map((re) => `(?:${re.source})`).join("|");
 const AD_CUE_UNION = new RegExp(AD_CUE_SOURCES, "i");
-// 挖掉一段文字里所有广告片段时用同一张表的 g 版
-const AD_CUE_UNION_G = new RegExp(AD_CUE_SOURCES, "gi");
+// 裁切点已经由广告话术确定时，判断其后还有没有正文也要扣除网址。
+const AD_TAIL_RESIDUE = new RegExp(`${AD_CUE_SOURCES}|(?:${AD_URL.source})`, "gi");
 
 // 小说站点品牌名：一行里同时出现 ≥2 个基本不可能是正文（引流横幅的站名清单）
 const AD_SITE_BRANDS = ["刺猬猫", "菠萝包", "飞卢", "飞泸", "点娘", "少年梦", "息壤", "次元姬", "笔趣阁", "纵横", "晋江", "17k", "18k", "起点", "番茄", "七猫", "搜书吧", "sxsy"];
 
 // 前缀里带这些字样说明"切割点之前的部分也还是广告"（如「更多精彩小说请访问：」），
 // 保留下来只会留半截引流话术，所以整行删除。
-const AD_PREFIX_RESIDUE = /全网|资源|学习|试读|正版|盗版|版权|书荒|转码|防盗|浏览|输入|网址|http|群|收藏|请访问|更多精彩|更新\d/;
+const AD_PREFIX_RESIDUE = /全网|资源|学习|试读|正版|盗版|版权|书荒|转码|防盗|浏览|输入|群|收藏|请访问|更多精彩|更新\d/;
 const AD_SYMBOL_HEAD = /^[\s=\-—─═_*#~|]{3,}/;
 const AD_PROSE_TAIL = /[。！？…”』」]$/;
 // 前缀停在没闭合的括号里（【千寻新免费满文件小说外群：…】被从"群"处切开时就是这样）——
@@ -332,7 +354,10 @@ function adInsideHtmlTag(line: string, at: number): boolean {
 const HTML_BLOCK_TAG = /<\/?(?:p|div|br)(?=>|[/\s])[^>\n]{0,120}>/gi;
 const HTML_INLINE_TAG = /<\/?(?:font|span|em|strong|small|center|u|i|b)(?=>|[/\s])[^>\n]{0,120}>/gi;
 
-export const collapseHtmlLayoutTags = (text: string): string => text.replace(HTML_BLOCK_TAG, "\n\n").replace(HTML_INLINE_TAG, "");
+const splitHtmlLayoutSections = (text: string): string[] =>
+  text.split(HTML_BLOCK_TAG).map((section) => section.replace(HTML_INLINE_TAG, ""));
+
+export const collapseHtmlLayoutTags = (text: string): string => splitHtmlLayoutSections(text).join("\n\n");
 
 // 盗版 TXT 的广告有两种形态：整行横幅（站点品牌名 + 群号 + 版权声明 + 符号包裹），
 // 以及接在正文后面的广告尾巴（"…。请牢记收藏,网址 最新最快无防盗…"，也会插在句中）。
@@ -343,18 +368,22 @@ export const stripAdLines = (text: string): string => {
   const out: string[] = [];
   for (const rawLine of splitTextIntoLines(text)) {
     const line = rawLine.trim();
-    if (!line || !AD_CUE_UNION.test(line)) {
+    const matchingLine = normalizeMatchingText(line);
+    if (AD_URL_LINE.test(matchingLine)) continue;
+    if (!matchingLine || !AD_CUE_UNION.test(matchingLine)) {
       out.push(rawLine);
       continue;
     }
+    // 链接路径中的词和数字不算独立广告线索。等长掩码保留原文的裁切下标。
+    const cueLine = matchingLine.replace(AD_URL, (url) => " ".repeat(url.length));
     let cut = -1;
     for (const re of AD_CUES) {
-      const m = re.exec(line);
+      const m = re.exec(cueLine);
       if (m && m.index >= 0 && (cut === -1 || m.index < cut)) cut = m.index;
     }
     if (cut === -1) {
       // 只有并集粗筛命中、逐条线索都没定位到（例如正文里出现了品牌名之一）
-      if (adBrandCount(line) >= 2 && line.length > 12) continue;
+      if (adBrandCount(cueLine) >= 2 && line.length > 12 && AD_CUE_UNION.test(cueLine)) continue;
       out.push(rawLine);
       continue;
     }
@@ -364,33 +393,39 @@ export const stripAdLines = (text: string): string => {
       continue;
     }
     if (AD_SYMBOL_HEAD.test(line)) continue; // 符号包头的横幅行，整行都是广告
-    const prefix = line.slice(0, cut).trim();
-    const tail = line.slice(cut);
+    const prefix = matchingLine.slice(0, cut).trimEnd();
+    const originalPrefix = line.slice(0, cut).trimEnd();
+    const tail = matchingLine.slice(cut);
     // 前缀本身就是广告（空、含引流残片、品牌名堆叠、停在未闭合的括号里）→ 整行删
-    const prefixClean = !!prefix && !adPrefixTrailsInOpenBracket(prefix) && !AD_PREFIX_RESIDUE.test(prefix) && adBrandCount(prefix) <= 1;
+    const cuePrefix = cueLine.slice(0, cut);
+    const prefixClean = !!prefix && !adPrefixTrailsInOpenBracket(prefix) &&
+      !AD_PREFIX_RESIDUE.test(cuePrefix) && !AD_URL_LINE.test(prefix) && adBrandCount(cuePrefix) <= 1;
     if (!prefixClean) continue;
-    // 广告尾巴的特征：短、且不带句末标点。长过一句或自带 。！？ 说明它后面还有正文。
+    // 短且无句末标点的广告可以直接裁尾。更长或有标点的尾巴需要检查正文是否继续。
     const tailIsAdRun = tail.length <= 80 && !/[。！？]/.test(tail);
     if (!tailIsAdRun) {
-      // 尾巴长过一句或自带句末标点：把尾巴里所有广告片段挖掉，剩下的是不是还有成句正文。
-      // 剩下 ≥8 个实词字且不带引流话术 → 广告只是插在正文里的一小截，整行不动（宁留广告不吃正文）；
-      // 否则整行都是广告（【月漪】提醒您：合理安排阅读时间…尽在【xx免费外群】。）。
-      const residue = line.slice(cut).replace(AD_CUE_UNION_G, " ");
-      if (adCjkLen(residue) >= 8 && !AD_MARKETING.test(residue)) out.push(rawLine);
+      const residue = tail.replace(AD_TAIL_RESIDUE, " ");
+      if (AD_PROSE_TAIL.test(prefix) && adContentLen(prefix) >= 1) {
+        // 正文前缀已有断句。尾巴扣除广告线索后只剩标点时可安全裁掉，否则保留可能的后续正文。
+        out.push(/^[\s\p{P}]*$/u.test(residue) ? originalPrefix : rawLine);
+      } else if (adCjkLen(residue) >= 8 && !AD_MARKETING.test(residue)) {
+        out.push(rawLine);
+      }
       continue;
     }
     // 前缀够长（或本身就是「“好。”」这类带句末标点的短对话）就保留正文、只裁尾巴；
     // 前缀只是「5:」这种引子，说明整行都是广告 → 删行。
-    if (adContentLen(prefix) >= 6 || (AD_PROSE_TAIL.test(prefix) && adContentLen(prefix) >= 1)) out.push(prefix);
+    if (adContentLen(prefix) >= 6 || (AD_PROSE_TAIL.test(prefix) && adContentLen(prefix) >= 1)) out.push(originalPrefix);
   }
   return out.join("\n");
 };
 
-// 合并同章重复标题：相邻（"同章标题 / 同章标题"）或隔一行（"同章标题 / 单行 / 同章标题"）两种形态，
+// 合并同章重复标题：相邻或只隔一行纯数字页码。
 // 删除多余行，保留较长（更完整）的标题，等长留靠前者。在"去空行后"的序列上判断（忽略空行），贪心吸收链式重复。
 export const collapseDuplicateChapterTitles = (lines: string[]): string[] => {
-  const unit = detectChapterUnit(lines);
+  const unit = detectNovelChapterUnit(lines);
   const nonEmpty = lines.map((l, i) => ({ l, i })).filter(({ l }) => l.trim());
+  const titles = nonEmpty.map(({ l }) => parseChapterTitle(l, unit));
   const drop = new Set<number>();
   // 将 from..to（含）之间所有原始行索引加入 drop，但跳过 except
   const dropRange = (from: number, to: number, except: number) => {
@@ -400,29 +435,25 @@ export const collapseDuplicateChapterTitles = (lines: string[]): string[] => {
   };
   let p = 0;
   while (p < nonEmpty.length) {
-    if (!isTitleLine(nonEmpty[p].l, unit)) {
+    let keptTitle = titles[p];
+    if (!keptTitle) {
       p += 1;
       continue;
     }
     let keepIdx = nonEmpty[p].i;
-    let keepText = nonEmpty[p].l;
     let q = p;
     for (;;) {
-      // 找下一个「同章重复标题」：gap=0 相邻（中间仅空行，已被过滤）；或 gap=1（同章标题 / 一行内容 / 同章标题）。
-      // 相邻情形覆盖「半角() 与 全角（） 等仅标点宽度不同」的同章标题——它们逃过精确比较的 dedupeAdjacentLines，靠 isSameChapter 识别。
-      let nextPos: number | null = null;
-      if (q + 1 < nonEmpty.length && isTitleLine(nonEmpty[q + 1].l, unit) && isSameChapter(keepText, nonEmpty[q + 1].l)) {
-        nextPos = q + 1;
-      } else if (q + 2 < nonEmpty.length && !isTitleLine(nonEmpty[q + 1].l, unit) && isTitleLine(nonEmpty[q + 2].l, unit) && isSameChapter(keepText, nonEmpty[q + 2].l)) {
-        nextPos = q + 2;
-      }
-      if (nextPos === null) break;
+      // 空行已过滤；只有单独的纯数字行可作为重复标题之间的页码处理。
+      let nextPos = q + 1;
+      if (nextPos < nonEmpty.length && pureNumberRegex.test(toHalfWidth(nonEmpty[nextPos].l.trim()))) nextPos++;
+      const nextTitle = titles[nextPos];
+      if (!nextTitle || !isSameChapter(keptTitle, nextTitle)) break;
       const next = nonEmpty[nextPos];
-      if (next.l.trim().length > keepText.trim().length) {
+      if (nextTitle.text.length > keptTitle.text.length) {
         // 新标题更长：淘汰旧标题及其到新标题之间的所有行，保留新标题
         dropRange(keepIdx, next.i, next.i);
         keepIdx = next.i;
-        keepText = next.l;
+        keptTitle = nextTitle;
       } else {
         // 旧标题更长或等长：淘汰中间行到新标题之间的所有行，保留旧标题
         dropRange(keepIdx + 1, next.i, keepIdx);
@@ -448,109 +479,159 @@ export interface NovelFormatOptions {
   specialStart: string;
 }
 
-// 小说文本处理主管线（繁简转换在调用方完成后传入）：规范化 → 清杂质 → 半角 → 章节标记/分割/筛选/行尾数字 → 智能分段 → 行级去冗余 → 智能排版/压缩换行。
-export const formatNovelText = async (text: string, opts: NovelFormatOptions): Promise<string> => {
-  // 规范换行与清除常见小说杂质
-  let processedInput = normalizeNewlines(text);
-  processedInput = stripNovelArtifacts(processedInput);
+const normalizeChapterSeparator = (line: string, unit: string | null): string => {
+  if (!/[、：:]/.test(line)) return line;
+  const trimmed = line.trimStart();
+  const heading = parseChapterTitle(trimmed, unit);
+  if (!heading?.marker) return line;
+  const punctuation = trimmed.charAt(heading.end);
+  if (!/[、：:]/.test(punctuation)) return line;
+  const separator = line.length - trimmed.length + heading.end;
+  if (punctuation === "、" && readChapterNumber(normalizeChapterText(line.slice(separator + 1).trimStart()))?.marker) return line;
+  return line.slice(0, separator) + " " + line.slice(separator + 1);
+};
 
-  // 全角字符转半角
-  processedInput = toHalfWidth(processedInput);
-
-  // 排版标签先转断点，再做广告清理：让广告判据看到的是干净文本，
-  // 而 <img> 等白名单外标签仍在，stripAdLines 的"标签内不下刀"守卫继续生效。
-  processedInput = collapseHtmlLayoutTags(processedInput);
-
-  // 广告行清理：整行横幅删除、正文行只裁广告尾巴。放在半角化之后 —— 群号与
-  // 符号包裹横幅的判据都按半角数字/等号写，全角１０１２５１３０４７要先落地。
-  processedInput = stripAdLines(processedInput);
-
-  // 格式化章节标记和空格
-  processedInput = processedInput
-    .replace(new RegExp(`([${CHAPTER_MARKERS}])[、：:]`, "g"), "$1 ")
+const prepareSection = async (section: string, opts: NovelFormatOptions, chapterUnit: string | null): Promise<string[]> => {
+  // 先分行，再压缩空格：明显的间隔可能就是标题与正文的边界。
+  const chapterSplit = opts.enableChapterSplit ? splitInlineChapterTitles(section, chapterUnit) : section;
+  let prepared = splitTextIntoLines(chapterSplit)
+    .map((line) => normalizeChapterSeparator(line, chapterUnit))
+    .join("\n")
     .replace(/([\u4e00-\u9fa5]) {2,}([\u4e00-\u9fa5])/g, (match, g1, g2) => {
-      // 压缩两个及以上连续空格为单个空格（保留单个空格，可能是人名/地名分隔），同时保留章节标记后的空格
-      return CHAPTER_MARKERS.includes(g1) ? match : g1 + " " + g2;
+      return CHAPTER_MARKERS.includes(normalizeMatchingText(g1)) ? match : g1 + " " + g2;
     });
 
-  if (opts.enableChapterSplit) {
-    processedInput = splitInlineChapterTitles(processedInput);
+  if (opts.filterText) prepared = filterLines(prepared, opts.filterText, { maxLen: opts.maxFilterLineLength });
+  if (opts.enableLineEndNumbers) prepared = removeLineEndNumbers(prepared, 10);
+  if (opts.enableParagraphSplit) prepared = await splitParagraph(prepared);
+
+  let lines = opts.smartLineBreak ? cleanLines(prepared, opts.enableTrim) : splitTextIntoLines(prepared);
+  if (!opts.smartLineBreak && opts.enableTrim) lines = lines.map((line) => line.trim());
+  return lines;
+};
+
+// 实际文本行由 splitTextIntoLines 产生，不能含有换行。仅在行级拆分后插入这个段落断点。
+const htmlParagraphBreak = "\n";
+
+const dedupeAcrossHtmlBreaks = (lines: string[]): string[] => {
+  // 保持智能换行原有的「跨空行去重」，同时把 HTML 断点留在原位置。
+  const deduped = dedupeAdjacentLines(lines.filter((line) => line !== htmlParagraphBreak));
+  let next = 0;
+  return lines.filter((line) => {
+    if (line === htmlParagraphBreak) return true;
+    if (line !== deduped[next]) return false;
+    next++;
+    return true;
+  });
+};
+
+// 繁简转换已在调用方完成。HTML 区块的边界会保留到最终拼接，普通 TXT 断行仍可合并。
+export const formatNovelText = async (text: string, opts: NovelFormatOptions): Promise<string> => {
+  const normalized = toHalfWidth(stripNovelArtifacts(normalizeNewlines(text)));
+  const cleanedSections = splitHtmlLayoutSections(normalized).map(stripAdLines);
+  const sourceUnit = detectNovelChapterUnit(splitTextIntoLines(cleanedSections.join("\n")));
+  const lines: string[] = [];
+  let hasHtmlBreak = false;
+  for (const section of cleanedSections) {
+    if (!section.trim()) continue;
+    const prepared = await prepareSection(section, opts, sourceUnit);
+    if (!prepared.length) continue;
+    if (lines.length) {
+      lines.push(htmlParagraphBreak);
+      hasHtmlBreak = true;
+    }
+    for (const line of prepared) lines.push(line);
   }
-  if (opts.filterText) {
-    processedInput = filterLines(processedInput, opts.filterText, { maxLen: opts.maxFilterLineLength });
-  }
-  if (opts.enableLineEndNumbers) {
-    processedInput = removeLineEndNumbers(processedInput, 10);
-  }
-  if (opts.enableParagraphSplit) {
-    processedInput = await splitParagraph(processedInput);
+  const merged = opts.mergeDuplicateChapterTitles ? collapseDuplicateChapterTitles(lines) : lines;
+  const processedLines = opts.removeDuplicateLines
+    ? (opts.smartLineBreak && hasHtmlBreak ? dedupeAcrossHtmlBreaks(merged) : dedupeAdjacentLines(merged))
+    : merged;
+  if (!opts.smartLineBreak) {
+    const kept = processedLines.filter((line) => !isSeparatorBar(line));
+    return compressNewlines(kept.join("\n"), 1).trim();
   }
 
-  // 准备行数据
-  let lines: string[];
-  if (opts.smartLineBreak) {
-    lines = cleanLines(processedInput, opts.enableTrim);
-  } else {
-    lines = splitTextIntoLines(processedInput);
-    if (opts.enableTrim) {
-      lines = lines.map((line) => line.trim());
+  const chapterUnit = detectNovelChapterUnit(processedLines);
+  const result: string[] = [];
+  const specialStartRegex = opts.specialStart ? new RegExp(`^${escapeRegExp(opts.specialStart)}`) : null;
+  let atHtmlBreak = false;
+  for (let i = 0; i < processedLines.length; i++) {
+    const currentLine = processedLines[i];
+    if (currentLine === htmlParagraphBreak) {
+      atHtmlBreak = true;
+      continue;
+    }
+    // 分卷阅读 导航标记(网文抓取常见)是噪声,剥离。但要像下方 isSeparatorBar 一样
+    // 补段落断点 —— 否则标记前后两段会被 join("") 焊成一行(前句无尾标点时直接粘死),
+    // 丢失卷/段边界。
+    const sectionStart = normalizeMatchingText(currentLine.slice(0, 5));
+    if (sectionStart.startsWith("分卷阅读") && currentLine.length <= 10) {
+      result.push("\n\n");
+      continue;
+    }
+
+    // 分隔横幅（≥5 同符号）→ 段落断点：丢符号、保证上下不合并
+    if (isSeparatorBar(currentLine)) {
+      result.push("\n\n");
+      continue;
+    }
+
+    const previousLine = i > 0 ? processedLines[i - 1].trim() : "";
+    const isChapterOrNumber = parseChapterTitle(currentLine, chapterUnit) || pureNumberRegex.test(currentLine);
+    const isSpecialStart = novelSectionHeaderRegex.test(sectionStart) || specialStartRegex?.test(currentLine.trim()) || (opts.specialStart && previousLine.startsWith(opts.specialStart));
+    const startsWithSpecialChar = specialLineStartRegex.test(currentLine) || numberStartRegex.test(currentLine);
+    const prevEndsWithPunctuation = punctuationEndRegex.test(previousLine) || numberEndRegex.test(previousLine) || isSeparatorBar(previousLine);
+
+    if (isChapterOrNumber) {
+      result.push("\n\n" + currentLine + (opts.enableIndent ? "\n\n　　" : "\n\n"));
+    } else if (isSpecialStart) {
+      result.push("\n\n" + currentLine);
+    } else if (atHtmlBreak || startsWithSpecialChar || prevEndsWithPunctuation) {
+      result.push(opts.enableIndent ? "\n\n　　" + currentLine : "\n\n" + currentLine);
+    } else {
+      result.push(currentLine);
+    }
+    atHtmlBreak = false;
+  }
+
+  // 合并章节标题、HTML 断点及段首缩进相邻时产生的重复换行。
+  const output = result.join("").replace(/\n{2,}　　\n{2,}　　/g, "\n\n　　").replace(/\n{2,}　　\n{2,}/g, "\n\n");
+  return compressNewlines(output, 2).trim();
+};
+
+export interface NovelSourceInspection {
+  chapters: number;
+  outOfOrder: boolean;
+  hasGarbled: boolean;
+}
+
+/**
+ * 轻量预检单篇小说原文：统计识别出的章节数、判断同一卷内是否存在章序错乱，
+ * 并检测 U+FFFD 解码乱码占位符，以便在用户点「开始处理」前提前提示。
+ */
+export const inspectNovelSource = (text: string): NovelSourceInspection => {
+  if (!text.trim()) return { chapters: 0, outOfOrder: false, hasGarbled: false };
+  const hasGarbled = text.includes("\uFFFD");
+  const lines = splitTextIntoLines(text);
+  const unit = detectNovelChapterUnit(lines);
+  let chapters = 0;
+  let outOfOrder = false;
+  let lastOrder: number | null = null;
+
+  for (const line of lines) {
+    const heading = parseChapterTitle(line, unit);
+    if (!heading) continue;
+    chapters++;
+    if (heading.section === "volume") {
+      // 新分卷重置卷内章节顺序计数。
+      lastOrder = null;
+    } else if (heading.section === null && heading.order !== null) {
+      if (lastOrder !== null && heading.order < lastOrder) {
+        outOfOrder = true;
+      }
+      lastOrder = heading.order;
     }
   }
 
-  // 合并重复章节标题（噪声/分隔符处理已并入 smart 循环，非 smart 分支单独处理）
-  const prepared = opts.mergeDuplicateChapterTitles ? collapseDuplicateChapterTitles(lines) : lines;
-
-  // 删除相邻重复行
-  const processedLines = opts.removeDuplicateLines ? dedupeAdjacentLines(prepared) : prepared;
-  // 这本书的章节单位（章/节/回…），交给 isChapterTitleLine 判「句子样的行是不是外人」
-  const chapterUnit = detectChapterUnit(processedLines);
-
-  if (opts.smartLineBreak) {
-    const result: string[] = [];
-    const specialStartRegex = opts.specialStart ? new RegExp(`^${escapeRegExp(opts.specialStart)}`) : null;
-
-    for (let i = 0; i < processedLines.length; i++) {
-      const currentLine = processedLines[i];
-      // 分卷阅读 导航标记(网文抓取常见)是噪声,剥离。但要像下方 isSeparatorBar 一样
-      // 补段落断点 —— 否则标记前后两段会被 join("") 焊成一行(前句无尾标点时直接粘死),
-      // 丢失卷/段边界。
-      if (currentLine.startsWith("分卷阅读") && currentLine.length <= 10) {
-        result.push("\n\n");
-        continue;
-      }
-
-      // 分隔横幅（≥5 同符号）→ 段落断点：丢符号、保证上下不合并
-      if (isSeparatorBar(currentLine)) {
-        result.push("\n\n");
-        continue;
-      }
-
-      const previousLine = i > 0 ? processedLines[i - 1].trim() : "";
-      const isChapterOrNumber = isTitleLine(currentLine, chapterUnit) || pureNumberRegex.test(currentLine);
-      const isSpecialStart = novelSectionHeaderRegex.test(currentLine) || specialStartRegex?.test(currentLine.trim()) || (opts.specialStart && previousLine.startsWith(opts.specialStart));
-      const startsWithSpecialChar = specialLineStartRegex.test(currentLine) || numberStartRegex.test(currentLine);
-      const prevEndsWithPunctuation = punctuationEndRegex.test(previousLine) || numberEndRegex.test(previousLine) || isSeparatorBar(previousLine);
-
-      if (isChapterOrNumber) {
-        result.push("\n\n" + currentLine + (opts.enableIndent ? "\n\n　　" : "\n\n"));
-      } else if (isSpecialStart) {
-        result.push("\n\n" + currentLine);
-      } else if (startsWithSpecialChar || prevEndsWithPunctuation) {
-        result.push(opts.enableIndent ? "\n\n　　" + currentLine : "\n\n" + currentLine);
-      } else {
-        result.push(currentLine);
-      }
-    }
-
-    processedInput = result.join("");
-    // 先处理含段首缩进（两个全角空格）的特殊换行组合，避免被统一压缩破坏结构
-    processedInput = processedInput.replace(/\n{2,}　　\n{2,}　　/g, "\n\n　　").replace(/\n{2,}　　\n{2,}/g, "\n\n");
-    processedInput = compressNewlines(processedInput, 2).trim();
-  } else {
-    const kept = processedLines.filter((l) => !isSeparatorBar(l));
-    processedInput = kept.join("\n");
-    processedInput = compressNewlines(processedInput, 1).trim();
-  }
-
-  return processedInput;
+  return { chapters, outOfOrder, hasGarbled };
 };

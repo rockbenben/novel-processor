@@ -12,16 +12,30 @@
     "fileReadFailed": "Datei konnte nicht gelesen werden",
     "unrecognizedLangCodes": "Nicht erkannte Sprachcodes: {codes}",
     "ignoredLangCodes": "Nicht erkannte Sprachcodes ignoriert: {codes}",
+    "ignoredSourceLangCodes": "Zielsprachcodes, die der Quellsprache entsprechen, wurden ignoriert: {codes}",
     "partialExportFailed": "Export einiger Sprachen fehlgeschlagen: {items}",
     "userGuide": "Benutzerhandbuch",
-    "apiKeyPrivacy": "Wird nur in diesem Browser gespeichert und nie mit einem Server synchronisiert.",
+    "apiKeyPrivacy": "Der Schlüssel bleibt in diesem Browser gespeichert und wird an den gewählten Dienst gesendet. Bei Weiterleitung erhält auch der Proxy den Schlüssel und den zu übersetzenden Text.",
     "dragAndDropText": "Klicken oder Datei hierher ziehen zum Hochladen",
+    "dropFilesHere": "Dateien hier ablegen",
+    "uploadFile": "Hochladen",
     "supportedFormats": "Unterstützte Formate:",
+    "unsupportedFileFormat": "Nicht unterstütztes Dateiformat: {files} (unterstützt: {formats})",
     "configuration": "Konfiguration",
     "operation": "Operation",
     "optional": "Optional",
     "pleaseWait": "Bitte warten...",
-    "pasteUploadContent": "Oder Text hier eingeben/einfügen",
+    "batchProcessing": "Verarbeite {current}/{total}: {fileName}",
+    "batchResult": "Stapelverarbeitung abgeschlossen. {exported} von {total} Dateien ausgegeben.",
+    "browserDownloadRequested": "Zum Download an den Browser übergeben: {fileName}",
+    "emptyResult": "Verarbeitung abgeschlossen. Das Ergebnis ist leer.",
+    "loadExample": "Beispiel laden",
+    "fileEncoding": "Dateikodierung",
+    "resetDefaults": "Standard wiederherstellen",
+    "selectPreset": "Voreinstellung wählen",
+    "lineCount": "{count} Zeilen",
+    "apiKey": "API-Schlüssel",
+    "pasteUploadContent": "Text eingeben oder einfügen, oder Dateien hierher ziehen",
     "example": "Beispiel",
     "sourceLanguage": "Quellsprache",
     "targetLanguage": "Zielsprache",
@@ -81,7 +95,7 @@
     "sameLanguageTarget": "Quell- und Zielsprache sind gleich; Zielsprache automatisch angepasst auf",
     "sameLanguageSource": "Quell- und Zielsprache sind gleich; Quellsprache automatisch angepasst auf",
     "enterApiKey": "API-Schlüssel eingeben oder zur kostenlosen API wechseln.",
-    "enterApiUrl": "Bitte konfigurieren Sie die API-URL in „Weitere Provider-Einstellungen“.",
+    "enterApiUrl": "Bitte konfigurieren Sie die API-URL in „Einstellungen für Übersetzungsdienste“.",
     "serviceUnavailable": "{service} ist vorübergehend nicht erreichbar — prüfen Sie Netzwerk und Dienstadresse, versuchen Sie es später erneut oder wechseln Sie zu einem anderen Übersetzungsdienst.",
     "serviceUnavailableSwitched": "{service} ist vorübergehend nicht erreichbar — automatisch zu {fallback} gewechselt. Prüfen Sie den Dienst und wechseln Sie in den Einstellungen zurück, wenn Sie ihn weiter nutzen möchten.",
     "noFileUploaded": "Bitte laden Sie zuerst eine Datei hoch.",
@@ -89,7 +103,6 @@
     "noSourceText": "Bitte Text eingeben oder einfügen.",
     "textExtracted": "Text extrahiert, ",
     "sourceArea": "Eingabebereich",
-    "resultArea": "Ergebnisbereich",
     "translationMode": "Übersetzungsmodus",
     "textProcessed": "Verarbeitung abgeschlossen",
     "updateCount": "Aktualisierte Einträge",
@@ -105,6 +118,9 @@
     "replaceText": "Text ersetzen",
     "generateJson": "JSON generieren",
     "exportSettingTooltip": "Konfiguration in Datei exportieren",
+    "exportSettingsShare": "Teilbare Einstellungen exportieren",
+    "exportSettingsBackup": "Sicherung mit Zugangsdaten",
+    "exportSettingsBackupWarning": "Diese Datei enthält API-Schlüssel und Verbindungseinstellungen im Klartext. Bewahren Sie sie privat auf.",
     "importSettingTooltip": "Konfiguration aus Datei importieren",
     "exportSettingSuccess": "Einstellungen exportiert",
     "exportSettingError": "Export fehlgeschlagen, bitte erneut versuchen",
@@ -115,6 +131,13 @@
     "removeCharsAfterTranslationTooltip": "Angebene Zeichen nach der Übersetzung automatisch entfernen (mehrere durch Leerzeichen trennen)",
     "search": "Suchen",
     "noMatches": "Keine passenden Tools",
+    "selectAllSupported": "Alle unterstützten Sprachen ({count})",
+    "zipMultiLanguage": "Als eine ZIP herunterladen",
+    "zipMultiLanguageTooltip": "Im Mehrsprachenmodus werden alle Übersetzungen dieser Datei in eine ZIP gepackt. Verhindert, dass der Browser eine Reihe einzelner Downloads blockiert; eine ZIP pro Quelldatei.",
+    "zipExported": "ZIP exportiert: {fileName} ({count} Dateien)",
+    "zipExportedToFolder": "In {dir} gespeichert: {fileName} (ZIP, {count} Dateien)",
+    "zipTooLarge": "Geschätzte Ausgabe ca. {size} MB, über dem Packlimit von {limit} MB — Dateien werden einzeln heruntergeladen. Ihr Browser blockiert möglicherweise mehrere Downloads; erlauben Sie mehrere Downloads für diese Seite oder legen Sie einen Exportordner fest.",
+    "zipExportFailed": "ZIP-Export fehlgeschlagen, auch das einzelne Speichern ist gescheitert: {error}",
     "clearAll": "Alle löschen",
     "cancel": "Abbrechen",
     "apply": "Anwenden",
@@ -128,7 +151,7 @@
     "requestTimeoutSec": "Zeitüberschreitung",
     "requestTimeoutSecTooltip": "Maximale Wartezeit pro Anfrage (in Sekunden). Das Denken von LLMs dauert länger; 180 Sekunden oder mehr werden empfohlen.",
     "customExportFilename": "Dateinamenmuster",
-    "customExportFilenameTooltip": "'{'name'}' = Originalname, '{'lang'}' = Sprache, '{'ext'}' = Endung, '{'date'}' = Datum, '{'time'}' = Zeit; im Mehrsprachenmodus wird '{'lang'}' automatisch hinzugefügt, um Namenskonflikte zu vermeiden",
+    "customExportFilenameTooltip": "'{'name'}' = Originalname, '{'lang'}' = Sprachcode, '{'langName'}' = Sprachname (Leerzeichen und Klammern werden zu Unterstrichen), '{'ext'}' = Endung, '{'date'}' = Datum, '{'time'}' = Zeit; im Mehrsprachenmodus wird '{'lang'}' automatisch hinzugefügt, um Namenskonflikte zu vermeiden. Sprachnamen sind keine ISO-Codes, daher erkennen Medienserver die Sprache möglicherweise nicht — verwenden Sie dann '{'lang'}'.",
     "partialFailureTitle": "{count} Zeile(n) fehlgeschlagen",
     "partialFailureDesc": "Diese Zeilen behalten den Originaltext, die Dateistruktur bleibt intakt. Der erneute Versuch sendet nur sie, der Rest kommt aus dem Cache.",
     "partialFailureWhy": "Häufig bei kostenlosen und selbst gehosteten Diensten — meist liegt es nicht an Ihrer Konfiguration.",
@@ -148,7 +171,7 @@
     "apiStatusFailed": "Verbindung fehlgeschlagen",
     "apiStatusTimeout": "Zeitüberschreitung der Verbindung",
     "testConnection": "Verbindung testen",
-    "moreProviderSettings": "Weitere Provider-Einstellungen",
+    "translationServiceSettings": "Einstellungen für Übersetzungsdienste",
     "networkUnavailable": "Der Übersetzungsdienst ist vorübergehend nicht erreichbar — möglicherweise ein Netzwerkproblem oder der Dienst hat einen kurzen Aussetzer. Versuchen Sie es später erneut oder wechseln Sie zu einem anderen Übersetzungsdienst.",
     "translationTimeout": "Die Übersetzungsanfrage hat das Zeitlimit überschritten — möglicherweise ein langsames Netzwerk oder der Dienst braucht zu lange zum Antworten. Versuche es später erneut oder wechsle zu einem anderen Übersetzungsdienst.",
     "translationTimeoutLocal": "Zeitüberschreitung bei der Übersetzung mit dem lokalen Modell. Häufige Ursachen: Die Parallelität übersteigt die parallelen Slots deines lokalen Servers, sodass Anfragen dort bis zur Zeitüberschreitung warten; oder das Modell hängt in einer Wiederholungsschleife (meist falsche Ausgangssprache). Verringere bei diesem Dienst „Aufrufparameter → Parallele Zeilen“ oder erhöhe „Erweiterte Einstellungen → Zeitüberschreitung“, und prüfe, ob die gewählte Ausgangssprache zum Text passt.",
@@ -178,14 +201,12 @@
     "errorHint429": "Anfragelimit überschritten, bitte später erneut versuchen",
     "errorHint456": "Übersetzungskontingent für diesen Zeitraum aufgebraucht",
     "errorHint5xx": "Serverfehler, bitte später erneut versuchen",
-    "errorHintRelay": "Netzwerkfehler (möglicherweise CORS) — aktivieren Sie „API-Relay“ unter „Weitere Provider-Einstellungen“",
-    "errorHintRelay403": "Die API hat 403 Forbidden zurückgegeben — aktivieren Sie „API-Relay“ unter „Weitere Provider-Einstellungen“",
+    "errorHintRelay": "Netzwerkfehler (möglicherweise CORS) — aktivieren Sie „API-Relay“ unter „Einstellungen für Übersetzungsdienste“",
+    "errorHintRelay403": "Die API hat 403 Forbidden zurückgegeben — aktivieren Sie „API-Relay“ unter „Einstellungen für Übersetzungsdienste“",
     "errorHintCors": "Diese Adresse ist nicht erreichbar — prüfen Sie die Adresse und ob der Dienst Cross-Origin-Anfragen (CORS) erlaubt. Eigene Gateways und lokale Modelle müssen das selbst aktivieren, oder nutzen Sie Ihr eigenes API-Relay",
     "errorHintGeminiKey": "Gemini nicht erreichbar: Prüfen Sie zuerst Ihr Netzwerk (manche Netzwerke erreichen Google-Dienste nicht direkt). Ist das Netzwerk in Ordnung, lehnt Google seit dem 19.06.2026 uneingeschränkte API-Schlüssel ab — erstellen Sie Ihren Schlüssel in AI Studio neu (standardmäßig eingeschränkt) oder fügen Sie dem alten Schlüssel in der Google Cloud Console eine Gemini-API-Einschränkung hinzu",
     "rateLimitCooldown": "Anfragelimit erreicht — kurze Pause, automatischer neuer Versuch",
     "faqHeading": "Häufige Fragen",
-    "homeIndexEyebrow": "Index",
-    "homeCategoryEyebrow": "{n} Kategorien",
     "openNavigation": "Navigation öffnen",
     "goHome": "Zur Startseite",
     "primaryNav": "Hauptnavigation",
@@ -197,16 +218,33 @@
     "selectLanguage": "Sprache auswählen",
     "noMatchFound": "Kein Treffer",
     "backToTop": "Zurück nach oben",
-    "exportOptions": "Exportoptionen"
+    "exportOptions": "Exportoptionen",
+    "searchToolsPlaceholder": "Tools oder Formate suchen (SRT, Markdown, JSON)...",
+    "quickJump": "Schnellzugriff",
+    "recentTools": "Zuletzt verwendet",
+    "pinnedTools": "Angeheftet",
+    "pinTool": "Tool anheften",
+    "unpinTool": "Anheften aufheben",
+    "featuredTranslation": "KI-Übersetzung",
+    "trustOpenSource": "Kostenlos & Open Source",
+    "trustLocalFirst": "Lokale Browser-Verarbeitung",
+    "trustMultiEngine": "30+ KI-Engines",
+    "footerTagline": "Kostenlos & Open Source · Verarbeitung läuft lokal im Browser",
+    "commandPaletteHint": "↑↓ Wählen · Enter Öffnen · Esc Schließen",
+    "progressProbing": "Verbindung wird geprüft…",
+    "progressRateLimited": "Ratenlimit erreicht, Pause…",
+    "resumeTranslation": "Übersetzung fortsetzen",
+    "retranslate": "Erneut übersetzen",
+    "batchFilesExported": "{count} Dateien exportiert"
   },
   "tools": {
     "subtitleTranslator": {
       "title": "Untertitel-Übersetzer",
-      "description": "Batch-Übersetzung für SRT, ASS, SSA, VTT, SBV, LRC. 120+ Sprachen."
+      "description": "Batch-Übersetzung für SRT, ASS, SSA, VTT, SBV, LRC. 130+ Sprachen."
     },
     "jsonTranslate": {
       "title": "i18n JSON-Übersetzer",
-      "description": "i18n-Sprachdateien im Batch übersetzen, mit JSONPath-Abgleich und Schlüssel-Mapping"
+      "description": "i18n-Sprachdateien im Batch übersetzen, mit JSONPath-Abgleich und Feld-Mapping"
     },
     "mdTranslator": {
       "title": "Markdown-Übersetzer",
@@ -228,11 +266,11 @@
       "faq": [
         {
           "q": "Meine heruntergeladene TXT-Romandatei hat ein unordentliches Format — welche Probleme kann dieses Tool beheben?",
-          "a": "Behebt 7 häufige Web-Roman-TXT-Probleme: Absätze in kurze Zeilen unterbrochen, überflüssige Leerzeilen am Absatzende, Kapitelüberschriften ohne Zeilenumbruch, fehlender Absatzeinzug, gemischte Werbezeilen, inkonsistente Leerzeichen, gemischte Traditionell/Vereinfacht-Zeichen. Funktioniert für Browser-Kopieren/Einfügen, Word-exportiertes TXT und andere Quellen. Regeln ankreuzen für Massenkorrektur in einem Durchgang; jede Regel kann auch einzeln aktiviert werden. Unterstützt Romane mit über 3 Millionen Zeichen ohne Verlangsamung."
+          "a": "Behebt 7 häufige Web-Roman-TXT-Probleme: Absätze in kurze Zeilen unterbrochen, überflüssige Leerzeilen am Absatzende, Kapitelüberschriften ohne Zeilenumbruch, fehlender Absatzeinzug, gemischte Werbezeilen, inkonsistente Leerzeichen, gemischte Traditionell/Vereinfacht-Zeichen. Funktioniert für Browser-Kopieren/Einfügen, Word-exportiertes TXT und andere Quellen. Regeln ankreuzen für Massenkorrektur in einem Durchgang; jede Regel kann auch einzeln aktiviert werden. Die Verarbeitungsdauer hängt von Textlänge, Einstellungen und Gerät ab."
         },
         {
           "q": "Kann die formatierte TXT direkt mit Kindle, FBReader und anderen E-Readern verwendet werden?",
-          "a": "Verarbeitete TXT erfüllt die Formatanforderungen von Kindle (Send-to-Kindle), Tolino, Kobo und FBReader. Das Aktivieren von „Kapitel aufteilen\" fügt vor jedem Kapitel eine Leerzeile ein, sodass Kindle automatisch ein Inhaltsverzeichnis generiert. Für Tolino oder Kobo empfiehlt sich eine vorherige EPUB-Konvertierung via Calibre. TTS-Nutzer können „Duplikatzeilen entfernen\" und „Inhaltsfilter\" aktivieren, um das Vorlesen von Werbung zu vermeiden."
+          "a": "Importiere die formatierte TXT-Datei mit Send to Kindle. Die Kapitelformatierung passt Überschriften und Zeilenumbrüche an. Für ein anklickbares Inhaltsverzeichnis erstelle ein EPUB mit Navigation."
         },
         {
           "q": "Mein Roman ist in Traditionellem Chinesisch (Taiwan/HK) und ich möchte Vereinfacht — oder Personen- und Ortsnamen sollen nicht versehentlich mitkonvertiert werden. Was tun?",
@@ -240,7 +278,7 @@
         },
         {
           "q": "Kann das Tool versehentlich Textinhalt oder Dialoge löschen? Wie funktioniert die Duplikaterkennung?",
-          "a": "Die Duplikaterkennung zielt nur auf Inhalte, die auf aufeinanderfolgenden Zeilen identisch erscheinen (z. B. eine wiederholte Anzeige). Kurze Charakterantworten werden nie entfernt, da der Algorithmus aufeinanderfolgende Wiederholungen erkennt, nicht Einzelzeilen-Duplikate. Sichern Sie das Original vor der Verarbeitung; eine Textänderung von weniger als 5 % bestätigt die Sicherheit. Die Kapitelaufteilung nutzt Regex für gängige Formate wie 'Kapitel X'."
+          "a": "Beim Entfernen benachbarter Duplikate werden identische Zeilen zusammengeführt. Das kann auch wiederholte Dialogzeilen betreffen. Beim Zusammenführen von Kapiteltiteln bleiben markierte Teile und Zeilen zwischen wiederholten Titeln erhalten, Seitenzahlen ausgenommen. Die Werbebereinigung erkennt gängige Wasserzeichen und Werbeformulierungen. Vor dem Stapelexport kannst du Text und Kapitelreihenfolge in der Einzelansicht prüfen."
         },
         {
           "q": "Wird mein Roman auf einen Server hochgeladen?",
@@ -253,7 +291,7 @@
         "Doppelzeilen-Erkennung — identische aufeinanderfolgende Zeilen (z.B. wiederholte Werbebanner) werden entfernt",
         "Erstzeileneinzug (2 Zeichen), entfernt überschüssige Leerzeilen, repariert falsch geteilte kurze Zeilen",
         "Traditionell-zu-Vereinfacht-Konvertierung, Voll-/Halbbreiten-Leerzeichen-Normalisierung",
-        "Verarbeitet Romane über 3 Millionen Zeichen mit hoher Geschwindigkeit",
+        "Verarbeitet lange Romane mit rund 3 Millionen Zeichen",
         "Kompatibel mit Kindle Send-to-Email, Kobo, Tolino und Moon+ Reader"
       ]
     },
@@ -263,7 +301,7 @@
     },
     "dataBatch": {
       "title": "Batch-Datenprozessor",
-      "description": "Excel-Stapelverarbeitung — Deduplizierung, Spaltenextraktion, Textverbindung, mehrere Regeln in Reihenfolge"
+      "description": "Tabellendaten einfügen, Duplikate anhand der ersten beiden Spalten entfernen und die dritte Spalte extrahieren. Steht in Spalte zwei Approved, zählt auch Spalte drei für die Duplikatprüfung."
     },
     "textJoiner": {
       "title": "Text-Zusammenführer",
@@ -282,7 +320,7 @@
       "description": "Feldwert-Mapping und Migration mit JSONPath"
     },
     "jsonValueSwapper": {
-      "title": "JSON-Wertetauscher",
+      "title": "JSON-Feldwertetauscher",
       "description": "Werte zweier Felder per Klick tauschen"
     },
     "jsonNodeInserter": {
@@ -311,7 +349,7 @@
     },
     "braceExpander": {
       "title": "Klammer-Expander",
-      "description": "Aus einer Vorlage die vollständige Liste erzeugen – Bash-Brace-Expansion"
+      "description": "Aus einer Vorlage die vollständige Liste erzeugen – kompatibel mit Bash-Brace-Expansion"
     }
   },
   "navigation": {
@@ -333,7 +371,7 @@
     "title": "ToolsByAI | Kostenlose KI-Dev- & Übersetzungstools",
     "description": "ToolsByAI: 20 Open-Source-Tools für Untertitel-, Markdown- und JSON-i18n-Übersetzung. Ohne Installation, im Browser.",
     "homeTitle": "ToolsByAI Werkzeugkasten",
-    "homeDescription": "20 Tools für Übersetzung, Text, JSON und Datenkonvertierung. Effizienzsteigerung für Entwickler und Creator.",
+    "homeDescription": "Bearbeite Texte und Dateien im Stapel und spare dir das Ändern einzelner Zeilen und ständiges Kopieren und Einfügen.",
     "ogTitle": "ToolsByAI | Kostenlose KI-Dev- & Übersetzungstools",
     "ogDescription": "ToolsByAI: 20 Open-Source-Tools für Untertitel-, Markdown- und JSON-i18n-Übersetzung. Ohne Installation, im Browser."
   },
@@ -344,8 +382,13 @@
     "failure": "Kopieren fehlgeschlagen, bitte manuell kopieren"
   },
   "NovelProcessor": {
+    "desktopReading": "Du möchtest TXT-Romane direkt lesen? Probiere <link>Shuzhai</link> aus, eine Open-Source-Leseapp für den Desktop.",
+    "autoEncoding": "Automatisch erkennen",
+    "reloadEditedSource": "Datei neu dekodieren und Ihre Änderungen ersetzen?",
     "processFailed": "Verarbeitung fehlgeschlagen",
-    "description": "Entwickelt zum Formatieren von chinesischen Web-Roman-Texten, behebt Layoutprobleme heruntergeladener chinesischer Romane per Klick. Funktionen: intelligente Zeilenumbrüche, 第X章 Kapitelaufteilung, Absatzeinzug, Traditionell/Vereinfacht-Konvertierung, Entfernen von Duplikatzeilen und Spam-Filterung — für sauberen, lesbaren Inhalt.",
+    "conversionLoadFailed": "Das Konvertierungswörterbuch konnte nicht geladen werden. Der Ausgangstext bleibt erhalten. Prüfe die Verbindung und starte die Verarbeitung erneut. Kopiere den Text vor einem Neuladen der Seite.",
+    "chapterSingleFileOnly": "Die Kapitelaktionen sind nur für einzelne Texte verfügbar.",
+    "description": "Zeilenumbrüche, Einzüge und Kapitelüberschriften in chinesischen Romanen bereinigen. Doppelte Zeilen lassen sich entfernen und Inhalte nach Stichwörtern filtern.",
     "errorNoFile": "Bitte eine Datei zum Verarbeiten hochladen",
     "infoNoChapters": "Keine gültigen Kapitelüberschriften erkannt, Neuordnung nicht möglich",
     "reorderComplete": "Kapitelneuordnung abgeschlossen ({chapters} Kapitel)",
@@ -368,8 +411,7 @@
     "conversionNone": "Keine",
     "specialStartLabel": "Zeilenanfänge, die getrennt bleiben",
     "hintSpecialStart": "Zeilen, die mit diesem Text beginnen, werden nicht in den vorherigen Absatz eingefügt",
-    "specialStartPlaceholder": "z. B. Titel, Vorwort...",
-    "specialStartAria": "Zeilenanfänge, die getrennt bleiben",
+    "specialStartPlaceholder": "z. B. Vorwort",
     "filterLabel": "Inhaltsfilter",
     "hintFilter": "Zeilen löschen, die diese Schlüsselwörter enthalten",
     "filterPlaceholder": "Filterschlüsselwörter eingeben (durch Komma getrennt)",
@@ -382,7 +424,14 @@
     "chapterSplitDone": "Kapitelaufteilung abgeschlossen",
     "chapterSplitBtn": "Kapitel aufteilen",
     "tooltipChapterReorder": "Kapitelneuordnung: ordnet den gesamten Roman nach Kapitelnummern neu",
-    "chapterReorderBtn": "Kapitel neu ordnen"
+    "chapterReorderBtn": "Kapitel neu ordnen",
+    "chaptersDetected": "{count, plural, one {# Kapitel} other {# Kapitel}} erkannt",
+    "noChaptersDetected": "Keine Kapitelüberschriften erkannt",
+    "chaptersOutOfOrder": "Kapitelreihenfolge wirkt uneinheitlich",
+    "garbledDetected": "Fehlerhafte Zeichen erkannt — Dateikodierung wechseln",
+    "noInlineChapters": "Keine eingebetteten Kapitelüberschriften zum Trennen gefunden",
+    "processSummary": "Verarbeitet: {beforeLines} → {afterLines} Zeilen · {beforeChars} → {afterChars} Zeichen",
+    "resetDefaultsDone": "Standardeinstellungen wiederhergestellt"
   },
   "ProtectedRuleManager": {
     "drawerTitle": "Benutzerdefinierte Ersetzungsregeln",
@@ -451,7 +500,6 @@
   },
   "NotFound": {
     "title": "Seite nicht gefunden",
-    "description": "Die aufgerufene Seite existiert nicht oder wurde verschoben.",
-    "goHome": "Zur Startseite"
+    "description": "Die aufgerufene Seite existiert nicht oder wurde verschoben."
   }
 }

@@ -12,16 +12,30 @@
     "fileReadFailed": "Dosya okunamadı",
     "unrecognizedLangCodes": "Tanınmayan dil kodları: {codes}",
     "ignoredLangCodes": "Tanınmayan dil kodları yoksayıldı: {codes}",
+    "ignoredSourceLangCodes": "Kaynak dille aynı olan hedef dil kodları yoksayıldı: {codes}",
     "partialExportFailed": "Bazı diller dışa aktarılamadı: {items}",
     "userGuide": "Kullanıcı Rehberi",
-    "apiKeyPrivacy": "Yalnızca bu tarayıcıda saklanır, hiçbir sunucuyla eşitlenmez.",
+    "apiKeyPrivacy": "Bu tarayıcıda saklanır ve seçili hizmete gönderilir. Proxy kullanılırsa anahtar ve metin proxyye de gönderilir.",
     "dragAndDropText": "Yüklemek için buraya tıklayın veya dosyayı sürükleyin",
+    "dropFilesHere": "Dosyaları buraya bırakın",
+    "uploadFile": "Yükle",
     "supportedFormats": "Desteklenen formatlar:",
+    "unsupportedFileFormat": "Desteklenmeyen dosya formatı: {files} (desteklenen: {formats})",
     "configuration": "Yapılandırma",
     "operation": "İşlem",
     "optional": "İsteğe bağlı",
     "pleaseWait": "Lütfen bekleyin...",
-    "pasteUploadContent": "Veya metni buraya yazın/yapıştırın",
+    "batchProcessing": "İşleniyor {current}/{total}: {fileName}",
+    "batchResult": "Toplu işlem tamamlandı. {total} dosyadan {exported} tanesi çıktı olarak hazırlandı.",
+    "browserDownloadRequested": "İndirilmek üzere tarayıcıya gönderildi: {fileName}",
+    "emptyResult": "İşlem tamamlandı. Sonuç boş.",
+    "loadExample": "Örnek Yükle",
+    "fileEncoding": "Dosya kodlaması",
+    "resetDefaults": "Varsayılanları Yükle",
+    "selectPreset": "Ön Ayar Seç",
+    "lineCount": "{count} satır",
+    "apiKey": "API Anahtarı",
+    "pasteUploadContent": "Metin yazın veya yapıştırın ya da dosyaları buraya sürükleyip bırakın",
     "example": "Örnek",
     "sourceLanguage": "Kaynak Dil",
     "targetLanguage": "Hedef Dil",
@@ -77,7 +91,7 @@
     "sameLanguageTarget": "Kaynak ve hedef diller aynı; hedef otomatik olarak şuna ayarlandı:",
     "sameLanguageSource": "Kaynak ve hedef diller aynı; kaynak otomatik olarak şuna ayarlandı:",
     "enterApiKey": "API anahtarını girin veya Ücretsiz API'ye geçin.",
-    "enterApiUrl": "Lütfen \"Daha fazla Provider ayarı\" bölümünde API URL'sini yapılandırın.",
+    "enterApiUrl": "Lütfen \"Çeviri hizmeti ayarları\" bölümünde API URL'sini yapılandırın.",
     "serviceUnavailable": "{service} şu anda ulaşılamıyor — ağı ve servis adresini kontrol edin, daha sonra tekrar deneyin veya başka bir çeviri servisi seçin.",
     "serviceUnavailableSwitched": "{service} geçici olarak ulaşılamıyor — otomatik olarak {fallback} servisine geçildi. Kullanmaya devam etmek isterseniz kontrol edip ayarlardan geri alın.",
     "noFileUploaded": "Lütfen önce bir dosya yükleyin.",
@@ -85,13 +99,15 @@
     "noSourceText": "Lütfen metin girin veya yapıştırın.",
     "textExtracted": "Metin çıkarıldı, ",
     "sourceArea": "Giriş Alanı",
-    "resultArea": "Sonuç Alanı",
     "translationMode": "Çeviri Modu",
     "textProcessed": "İşlem Tamamlandı",
     "updateCount": "Güncellenen kayıtlar",
     "startProcess": "Başlat",
     "result": "Sonuç",
     "exportSettingTooltip": "Yapılandırmayı dosyaya aktar",
+    "exportSettingsShare": "Paylaşılabilir ayarları dışa aktar",
+    "exportSettingsBackup": "Kimlik bilgileriyle yedekle",
+    "exportSettingsBackupWarning": "Bu dosya API anahtarlarını ve bağlantı ayarlarını düz metin olarak içerir. Dosyayı gizli tutun.",
     "importSettingTooltip": "Yapılandırmayı dosyadan içe aktar",
     "exportSettingSuccess": "Ayarlar dışa aktarıldı",
     "exportSettingError": "Dışa aktarma başarısız, tekrar deneyin",
@@ -102,6 +118,13 @@
     "removeCharsAfterTranslationTooltip": "Çeviriden sonra belirtilen karakterleri otomatik olarak kaldır (boşlukla ayırın)",
     "search": "Ara",
     "noMatches": "Eşleşen araç yok",
+    "selectAllSupported": "Desteklenenleri seç ({count})",
+    "zipMultiLanguage": "Tek ZIP olarak indir",
+    "zipMultiLanguageTooltip": "Çok dilli modda, bu dosyanın tüm çevirileri tek bir ZIP'te toplanır. Tarayıcının art arda indirmeleri engellemesini önler; kaynak dosya başına bir ZIP.",
+    "zipExported": "ZIP dışa aktarıldı: {fileName} ({count} dosya)",
+    "zipExportedToFolder": "{dir} klasörüne kaydedildi: {fileName} (ZIP, {count} dosya)",
+    "zipTooLarge": "Tahmini çıktı yaklaşık {size} MB; {limit} MB'lik paketleme sınırının üzerinde — dosyalar tek tek indiriliyor. Tarayıcınız birden çok indirmeyi engelleyebilir; bu sayfa için birden çok indirmeye izin verin ya da bir dışa aktarma klasörü ayarlayın.",
+    "zipExportFailed": "ZIP dışa aktarımı başarısız oldu ve dosyaları tek tek kaydetme de başarısız oldu: {error}",
     "clearAll": "Tümünü temizle",
     "cancel": "İptal",
     "apply": "Uygula",
@@ -115,7 +138,7 @@
     "requestTimeoutSec": "Zaman Aşımı",
     "requestTimeoutSecTooltip": "İstek başına maksimum bekleme süresi (saniye). LLM düşünmesi daha uzun sürer; 180 saniye veya daha fazlası önerilir.",
     "customExportFilename": "Dışa Aktarma Dosya Adı Kalıbı",
-    "customExportFilenameTooltip": "'{'name'}' = orijinal dosya adı, '{'lang'}' = dil, '{'ext'}' = uzantı, '{'date'}' = tarih, '{'time'}' = saat; çok dilli modda ad çakışmalarını önlemek için '{'lang'}' otomatik eklenir",
+    "customExportFilenameTooltip": "'{'name'}' = orijinal dosya adı, '{'lang'}' = dil kodu, '{'langName'}' = dil adı (boşluklar ve parantezler alt çizgiye dönüşür), '{'ext'}' = uzantı, '{'date'}' = tarih, '{'time'}' = saat; çok dilli modda ad çakışmalarını önlemek için '{'lang'}' otomatik eklenir. Dil adları ISO kodu değildir; medya sunucuları dili algılayamayabilir — gerektiğinde '{'lang'}' kullanın.",
     "partialFailureTitle": "{count} satır çevrilemedi",
     "partialFailureDesc": "Bu satırlar özgün metni korudu, dosya yapısı bozulmadı. Yeniden dene yalnızca onları gönderir; kalanlar önbellekten gelir.",
     "partialFailureWhy": "Ücretsiz ve kendi barındırdığınız servislerde sık görülür — genelde ayarlarınızla ilgili değildir.",
@@ -135,7 +158,7 @@
     "apiStatusFailed": "Bağlantı başarısız",
     "apiStatusTimeout": "Bağlantı zaman aşımına uğradı",
     "testConnection": "Bağlantıyı test et",
-    "moreProviderSettings": "Daha fazla Provider ayarı",
+    "translationServiceSettings": "Çeviri hizmeti ayarları",
     "format": "Biçimlendir",
     "formatTooltip": "Biçimlendir: boş satırları ve baş/son boşlukları kaldır",
     "resultToSource": "Sonuç ➔ Kaynak",
@@ -178,14 +201,12 @@
     "errorHint429": "İstek sınırı aşıldı, lütfen daha sonra tekrar deneyin",
     "errorHint456": "Bu dönemin çeviri kotası tükendi",
     "errorHint5xx": "Sunucu hatası, lütfen daha sonra tekrar deneyin",
-    "errorHintRelay": "Ağ hatası (muhtemelen CORS) — \"Daha fazla Provider ayarı\" bölümünde \"API Aktarıcı\"yı açın",
-    "errorHintRelay403": "API 403 Forbidden döndürdü — \"Daha fazla Provider ayarı\" bölümünde \"API Aktarıcı\"yı açın",
+    "errorHintRelay": "Ağ hatası (muhtemelen CORS) — \"Çeviri hizmeti ayarları\" bölümünde \"API Aktarıcı\"yı açın",
+    "errorHintRelay403": "API 403 Forbidden döndürdü — \"Çeviri hizmeti ayarları\" bölümünde \"API Aktarıcı\"yı açın",
     "errorHintCors": "Bu adrese bağlanılamıyor — adresi ve servisin çapraz kaynak isteklerine (CORS) izin verip vermediğini kontrol edin. Kendi barındırdığınız ağ geçitleri ve yerel modellerde bunu kendiniz açmalısınız ya da kendi API Aktarıcınızı kullanın",
     "errorHintGeminiKey": "Gemini'ye ulaşılamıyor: önce ağınızı kontrol edin (bazı ağlar Google hizmetlerine doğrudan erişemez). Ağ sorunsuzsa, 19 Haziran 2026'dan itibaren Google kısıtlamasız API anahtarlarını reddediyor — anahtarınızı AI Studio'da yeniden oluşturun (varsayılan olarak kısıtlı) veya Google Cloud Console'da eski anahtara Gemini API kısıtlaması ekleyin",
     "rateLimitCooldown": "İstek sınırına ulaşıldı — kısa bir duraklamadan sonra otomatik olarak yeniden denenecek",
     "faqHeading": "Sık sorulan sorular",
-    "homeIndexEyebrow": "Dizin",
-    "homeCategoryEyebrow": "{n} kategori",
     "openNavigation": "Gezinmeyi aç",
     "goHome": "Ana sayfaya git",
     "primaryNav": "Ana gezinme",
@@ -197,16 +218,33 @@
     "selectLanguage": "Dil seç",
     "noMatchFound": "eşleşme yok",
     "backToTop": "Yukarı çık",
-    "exportOptions": "Dışa aktarma seçenekleri"
+    "exportOptions": "Dışa aktarma seçenekleri",
+    "searchToolsPlaceholder": "Araç veya biçim ara (SRT, Markdown, JSON)...",
+    "quickJump": "Hızlı geçiş",
+    "recentTools": "Son kullanılanlar",
+    "pinnedTools": "Sabitlenenler",
+    "pinTool": "Aracı sabitle",
+    "unpinTool": "Sabitlemeyi kaldır",
+    "featuredTranslation": "Yapay zekâ ile çeviri",
+    "trustOpenSource": "Ücretsiz ve açık kaynak",
+    "trustLocalFirst": "Tarayıcıda yerel işleme",
+    "trustMultiEngine": "30+ yapay zekâ motoru",
+    "footerTagline": "Ücretsiz ve açık kaynak · İşleme yerel olarak tarayıcınızda çalışır",
+    "commandPaletteHint": "↑↓ Gezin · Enter Aç · Esc Kapat",
+    "progressProbing": "Bağlantı kontrol ediliyor…",
+    "progressRateLimited": "Hız sınırı, duraklatılıyor…",
+    "resumeTranslation": "Çeviriye devam et",
+    "retranslate": "Tekrar çevir",
+    "batchFilesExported": "{count} dosya dışa aktarıldı"
   },
   "tools": {
     "subtitleTranslator": {
       "title": "Altyazı Çevirici",
-      "description": "Toplu SRT, ASS, SSA, VTT, SBV, LRC çevirisi. 120+ dil."
+      "description": "Toplu SRT, ASS, SSA, VTT, SBV, LRC çevirisi. 130+ dil."
     },
     "jsonTranslate": {
       "title": "i18n JSON Çevirici",
-      "description": "Toplu i18n dil dosyası çevirisi, JSONPath eşleştirme ve anahtar eşleme ile"
+      "description": "Toplu i18n dil dosyası çevirisi, JSONPath eşleştirme ve alan eşleme ile"
     },
     "mdTranslator": {
       "title": "Markdown Çevirici",
@@ -228,11 +266,11 @@
       "faq": [
         {
           "q": "Bu araç webnovel ve fanfic sitelerinden indirilen TXT'nin hangi biçimlendirme sorunlarını düzeltebilir?",
-          "a": "7 yaygın sorunu düzeltir: kısa satırlara bölünmüş paragraflar, her paragrafın sonundaki fazladan boş satırlar, satır sonu olmayan bölüm başlıkları, girintisiz paragraflar, karışık reklam satırları, düzensiz boşluklar ve basitleştirilmiş/geleneksel karışıklığı. Kuralları işaretleyip toplu olarak veya her birini ayrı ayrı düzeltin. 3 milyonun üzerinde karakteri destekler."
+          "a": "7 yaygın sorunu düzeltir: kısa satırlara bölünmüş paragraflar, her paragrafın sonundaki fazladan boş satırlar, satır sonu olmayan bölüm başlıkları, girintisiz paragraflar, karışık reklam satırları, düzensiz boşluklar ve basitleştirilmiş/geleneksel karışıklığı. Kuralları işaretleyip toplu olarak veya her birini ayrı ayrı düzeltin. İşlem süresi metin uzunluğuna, ayarlara ve cihaza bağlıdır."
         },
         {
           "q": "Düzenlenen TXT doğrudan Kindle, Kobo veya FBReader'de kullanılabilir mi? Bölüm içindekiler tablosu otomatik oluşur mu?",
-          "a": "İşlenen TXT, Kindle (Send-to-Kindle), Kobo ve FBReader format gereksinimlerini karşılar. 'Bölümleri Böl' etkinleştirildiğinde Kindle otomatik olarak içindekiler tablosu oluşturur. Kobo veya diğer okuyucular için Calibre ile önce EPUB'a dönüştürmenizi öneririz. TTS kullanıcıları reklam okumalarını önlemek için 'Yinelenen Satırları Kaldır' ve 'İçerik Filtresi'ni etkinleştirebilir."
+          "a": "Biçimlendirilmiş TXT dosyasını Send to Kindle ile içe aktarın. Bölüm biçimlendirmesi başlıkları ve satır sonlarını düzenler. Tıklanabilir bir içindekiler listesi için gezinme içeren bir EPUB oluşturun."
         },
         {
           "q": "Web romanım Geleneksel Çince (Tayvan/HK) ve Basitleştirilmiş Çince olarak okumak istiyorum — ya da kişi ve yer adlarının yanlış dönüştürülmesini önlemek istiyorum, ne yapmalıyım?",
@@ -240,7 +278,7 @@
         },
         {
           "q": "Yinelenen satırları temizlemek gerçek metni veya diyalogları silebilir mi?",
-          "a": "Yinelenen satırlar yalnızca «ardışık özdeş satır» olduğunda (tekrar eden reklamlar gibi) tanımlanır. Karakterlerin kısa yanıtları (örn. «evet» veya «tamam») yanlışlıkla kaldırılmaz. Önce yedek almanız ve sonrasında karakter sayısını kontrol etmeniz önerilir (değişim %5'ten az olmalıdır)."
+          "a": "Bitişik tekrarları kaldırma, yinelenen diyalog satırları dahil olmak üzere aynı satırları birleştirir. Bölüm başlıkları birleştirilirken işaretli kısımlar ve sayfa numaraları dışındaki ara satırlar korunur. Reklam temizliği yaygın filigranları ve tanıtım ifadelerini arar. Toplu dışa aktarmadan önce tek metin önizlemesinde içeriği ve bölüm sırasını kontrol edebilirsiniz."
         },
         {
           "q": "Romanım sunucuya yükleniyor mu?",
@@ -253,7 +291,7 @@
         "Bitişik yinelenen satır algılama — özdeş ardışık satırlar (örn. tekrarlanan reklam afişleri) kaldırılır",
         "İlk satır girintisi (2 karakter), fazla boş satırları kaldırır, yanlış bölünmüş kısa satırları onarır",
         "Geleneksel'den Basitleştirilmiş'e dönüşüm, tam/yarım genişlikli boşluk normalleştirmesi",
-        "3 milyondan fazla karakterli romanları hızlı işlemeyle yönetir",
+        "Yaklaşık 3 milyon karakterlik uzun romanları işler",
         "Kindle Send-to-Email, Kobo, FBReader ve Moon+ Reader ile uyumlu"
       ]
     },
@@ -263,7 +301,7 @@
     },
     "dataBatch": {
       "title": "Toplu Veri İşleyici",
-      "description": "Excel toplu veri işleme — tekilleştirme, sütun çıkarma, metin birleştirme, zincirli kurallar"
+      "description": "İlk iki sütuna göre yinelenenleri kaldırmak ve üçüncü sütunu çıkarmak için tablo verilerini yapıştırın. İkinci sütunda Approved varsa, yinelenenleri belirlerken üçüncü sütun da dikkate alınır."
     },
     "textJoiner": {
       "title": "Metin Birleştirici",
@@ -282,7 +320,7 @@
       "description": "JSONPath ile değer eşleme ve taşıma"
     },
     "jsonValueSwapper": {
-      "title": "JSON Değer Değiştirici",
+      "title": "JSON Alan Değeri Değiştirici",
       "description": "Tek tıkla iki alanın değerlerini değiştir"
     },
     "jsonNodeInserter": {
@@ -311,7 +349,7 @@
     },
     "braceExpander": {
       "title": "Süslü Parantez Genişletici",
-      "description": "Tek bir şablonu tam listeye genişletin, bash brace sözdizimi"
+      "description": "Tek bir şablonu tam listeye genişletin, Bash küme parantezi genişletmesiyle uyumlu"
     }
   },
   "navigation": {
@@ -333,7 +371,7 @@
     "title": "ToolsByAI - Geliştiriciler İçin Yapay Zeka ve Veri Araçları",
     "description": "ToolsByAI: altyazı, Markdown, JSON i18n çevirisi ve metin/JSON toplu işleme için 20 ücretsiz açık kaynak araç. 30+ AI motoru.",
     "homeTitle": "ToolsByAI Paketi",
-    "homeDescription": "Çeviri, metin, JSON ve veri dönüşümü için 20 araç. Geliştirici ve yaratıcı verimliliğini artırın.",
+    "homeDescription": "Metin ve dosyaları toplu işleyerek satır satır düzenlemeye ve tekrar tekrar kopyalayıp yapıştırmaya harcadığınız zamandan tasarruf edin.",
     "ogTitle": "ToolsByAI - Geliştiriciler İçin Yapay Zeka ve Veri Araçları",
     "ogDescription": "ToolsByAI: altyazı, Markdown, JSON i18n çevirisi ve metin/JSON toplu işleme için 20 ücretsiz açık kaynak araç. 30+ AI motoru."
   },
@@ -344,8 +382,13 @@
     "failure": "Kopyalama başarısız, manuel kopyalayın"
   },
   "NovelProcessor": {
+    "desktopReading": "TXT romanlarını doğrudan okumak ister misiniz? Açık kaynaklı masaüstü okuyucusu <link>Shuzhai</link>’yi deneyin.",
+    "autoEncoding": "Otomatik algıla",
+    "reloadEditedSource": "Özgün dosyanın kodu yeniden çözülsün ve düzenlemeleriniz değiştirilsin mi?",
     "processFailed": "İşleme başarısız",
-    "description": "Çince web romanlarının metin düzenlemesi için tasarlanmış olan bu araç, indirilen Çince romanların biçimlendirme sorunlarını tek tıkla giderir. Akıllı satır sonu, 第X章 bölüm bölme, paragraf girintisi, basitleştirilmiş/geleneksel dönüştürme, yinelenen satır kaldırma ve istenmeyen içerik filtreleme gibi özellikleri entegre ederek karmaşık roman metnini düzenli ve okunması kolay hale getirir.",
+    "conversionLoadFailed": "Dönüştürme sözlüğü yüklenemedi. Kaynak metin korundu. Bağlantıyı kontrol edip işlemi yeniden başlatın. Sayfayı yenilemeden önce metni kopyalayın.",
+    "chapterSingleFileOnly": "Bölüm kısayolları yalnızca tek bir metne uygulanır.",
+    "description": "Çince romanlardaki satır sonlarını, girintileri ve bölüm başlıklarını düzenleyin. Yinelenen satırları kaldırabilir veya içeriği anahtar sözcüğe göre filtreleyebilirsiniz.",
     "errorNoFile": "İşlenecek dosyayı yükleyin",
     "infoNoChapters": "Geçerli bölüm başlığı tanınmadı; yeniden sıralama yapılamaz",
     "reorderComplete": "Bölüm yeniden sıralaması tamamlandı (toplam {chapters} bölüm)",
@@ -368,8 +411,7 @@
     "conversionNone": "Yok",
     "specialStartLabel": "Birleştirilmeyecek satır başlangıçları",
     "hintSpecialStart": "Bu metinle başlayan satırlar önceki paragrafa dahil edilmez",
-    "specialStartPlaceholder": "Örn.: kitap adı, epigraf...",
-    "specialStartAria": "Birleştirilmeyecek satır başlangıçları",
+    "specialStartPlaceholder": "Örn.: Önsöz",
     "filterLabel": "İçerik Filtresi",
     "hintFilter": "Bu anahtar kelimeleri içeren satırları siler",
     "filterPlaceholder": "Filtre anahtar kelimeleri girin (virgülle ayrılmış)",
@@ -382,7 +424,14 @@
     "chapterSplitDone": "Bölüm bölme tamamlandı",
     "chapterSplitBtn": "Bölümleri Böl",
     "tooltipChapterReorder": "Bölüm yeniden sıralaması: romanın tamamını bölüm numaralarına göre yeniden sıralar",
-    "chapterReorderBtn": "Bölümleri Yeniden Sırala"
+    "chapterReorderBtn": "Bölümleri Yeniden Sırala",
+    "chaptersDetected": "{count} bölüm algılandı",
+    "noChaptersDetected": "Bölüm başlığı algılanmadı",
+    "chaptersOutOfOrder": "Bölüm sırası karışık görünüyor",
+    "garbledDetected": "Bozuk karakterler algılandı — dosya kodlamasını değiştirmeyi deneyin",
+    "noInlineChapters": "Ayrılacak satır içi bölüm başlığı bulunamadı",
+    "processSummary": "İşlendi: {beforeLines} → {afterLines} satır · {beforeChars} → {afterChars} karakter",
+    "resetDefaultsDone": "Varsayılan ayarlar geri yüklendi"
   },
   "ProtectedRuleManager": {
     "drawerTitle": "Özel Değiştirme Kuralları",
@@ -451,7 +500,6 @@
   },
   "NotFound": {
     "title": "Sayfa Bulunamadı",
-    "description": "Ziyaret ettiğiniz sayfa mevcut değil veya taşınmış.",
-    "goHome": "Ana Sayfaya Dön"
+    "description": "Ziyaret ettiğiniz sayfa mevcut değil veya taşınmış."
   }
 }

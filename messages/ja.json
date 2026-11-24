@@ -12,16 +12,30 @@
     "fileReadFailed": "ファイルの読み込みに失敗しました",
     "unrecognizedLangCodes": "認識できない言語コード：{codes}",
     "ignoredLangCodes": "認識できない言語コードを無視しました：{codes}",
+    "ignoredSourceLangCodes": "源言語と同じ翻訳先言語コードは無視しました：{codes}",
     "partialExportFailed": "一部の言語のエクスポートに失敗しました：{items}",
     "userGuide": "利用ガイド",
-    "apiKeyPrivacy": "このブラウザにのみ保存され、サーバーには同期されません。",
+    "apiKeyPrivacy": "このブラウザーに保存され、選択したサービスへのリクエストで送信されます。組み込みまたは独自の中継を使うと、中継先にもキーと翻訳対象のテキストが送られます。",
     "dragAndDropText": "クリックまたはファイルをここにドラッグしてアップロード",
+    "dropFilesHere": "ファイルをここにドロップ",
+    "uploadFile": "アップロード",
     "supportedFormats": "対応フォーマット：",
+    "unsupportedFileFormat": "未対応のファイル形式です：{files}（対応フォーマット：{formats}）",
     "configuration": "設定",
     "operation": "操作",
     "optional": "任意",
     "pleaseWait": "お待ちください…",
-    "pasteUploadContent": "またはここにテキストを入力・貼り付け",
+    "batchProcessing": "処理中 {current}/{total}: {fileName}",
+    "batchResult": "一括処理が完了しました。{total} 件中 {exported} 件を出力しました。",
+    "browserDownloadRequested": "ブラウザーにダウンロードを依頼しました：{fileName}",
+    "emptyResult": "処理が完了しました。結果は空です。",
+    "loadExample": "例を読み込む",
+    "fileEncoding": "ファイルエンコーディング",
+    "resetDefaults": "デフォルトに戻す",
+    "selectPreset": "プリセットを選択",
+    "lineCount": "{count} 行",
+    "apiKey": "API キー",
+    "pasteUploadContent": "テキストを入力・貼り付け、またはファイルをここにドラッグ＆ドロップ",
     "example": "例",
     "sourceLanguage": "翻訳元言語",
     "targetLanguage": "翻訳先言語",
@@ -77,7 +91,7 @@
     "sameLanguageTarget": "翻訳元と翻訳先が同じ言語です。自動的に翻訳先を調整しました：",
     "sameLanguageSource": "翻訳元と翻訳先が同じ言語です。自動的に翻訳元を調整しました：",
     "enterApiKey": "APIキーを入力するか、無料APIに切り替えてください。",
-    "enterApiUrl": "「その他のプロバイダー設定」でAPIエンドポイントを設定してください。",
+    "enterApiUrl": "「翻訳サービスの設定」でAPIエンドポイントを設定してください。",
     "serviceUnavailable": "{service} に一時的に接続できません。ネットワークとサービスのアドレスを確認し、しばらくしてから再試行するか、別の翻訳サービスをご利用ください。",
     "serviceUnavailableSwitched": "{service} に一時的に接続できないため、{fallback} に自動で切り替えました。元のサービスを使い続ける場合は、確認後に設定で戻してください。",
     "noFileUploaded": "処理するファイルをアップロードしてください。",
@@ -85,13 +99,15 @@
     "noSourceText": "テキストを入力または貼り付けてください。",
     "textExtracted": "テキスト抽出完了、",
     "sourceArea": "入力エリア",
-    "resultArea": "結果エリア",
     "translationMode": "翻訳モード",
     "textProcessed": "処理完了",
     "updateCount": "更新された項目数",
     "startProcess": "処理開始",
-    "result": "処理結果",
+    "result": "結果",
     "exportSettingTooltip": "設定をファイルにエクスポート",
+    "exportSettingsShare": "共有用の設定をエクスポート",
+    "exportSettingsBackup": "認証情報を含むバックアップ",
+    "exportSettingsBackupWarning": "このファイルには API キーと接続設定が平文で含まれます。安全な場所に保管してください。",
     "importSettingTooltip": "ファイルから設定をインポート",
     "exportSettingSuccess": "設定をエクスポートしました",
     "exportSettingError": "エクスポートに失敗しました。再試行してください",
@@ -102,6 +118,13 @@
     "removeCharsAfterTranslationTooltip": "翻訳完了後に指定した文字を自動的に削除します（複数はスペースで区切る）",
     "search": "検索",
     "noMatches": "一致するツールがありません",
+    "selectAllSupported": "対応言語を全選択（{count}）",
+    "zipMultiLanguage": "ZIP でまとめてダウンロード",
+    "zipMultiLanguageTooltip": "多言語モードでは、このファイルの全訳文を 1 つの ZIP にまとめます。ブラウザが連続ダウンロードをブロックするのを防ぎます。ソースファイルごとに 1 つの ZIP です。",
+    "zipExported": "ZIP をエクスポートしました：{fileName}（{count} ファイル）",
+    "zipExportedToFolder": "{dir} に保存しました：{fileName}（ZIP、{count} ファイル）",
+    "zipTooLarge": "推定出力は約 {size} MB で、{limit} MB のパッキング上限を超えています — ファイルを個別にダウンロードします。ブラウザが連続ダウンロードをブロックする場合があります。このページでの複数ファイルのダウンロードを許可するか、書き出し先フォルダを設定してください。",
+    "zipExportFailed": "ZIP の書き出しに失敗し、個別保存も失敗しました：{error}",
     "clearAll": "すべてクリア",
     "cancel": "キャンセル",
     "apply": "適用",
@@ -115,7 +138,7 @@
     "requestTimeoutSec": "タイムアウト",
     "requestTimeoutSecTooltip": "リクエストあたりの最大待機時間（秒）。LLMの思考時間は長いため、180秒以上を推奨します。",
     "customExportFilename": "エクスポートファイル名の形式",
-    "customExportFilenameTooltip": "'{'name'}' = 元のファイル名, '{'lang'}' = 言語, '{'ext'}' = 拡張子, '{'date'}' = 日付, '{'time'}' = 時間；多言語モードでは '{'lang'}' が自動追加され、ファイル名の競合を防ぎます",
+    "customExportFilenameTooltip": "'{'name'}' = 元のファイル名, '{'lang'}' = 言語コード, '{'langName'}' = 言語名 (空白と括弧はアンダースコアに置き換わります), '{'ext'}' = 拡張子, '{'date'}' = 日付, '{'time'}' = 時間；多言語モードでは '{'lang'}' が自動追加され、ファイル名の競合を防ぎます。言語名は ISO 言語コードではないため、メディアサーバーが言語を自動認識できない場合があります。必要な場合は '{'lang'}' を使用してください。",
     "partialFailureTitle": "{count}行の翻訳に失敗しました",
     "partialFailureDesc": "これらの行は原文のまま残っており、ファイル構造は保たれています。再試行は該当行だけを送信し、残りはキャッシュから復元します。",
     "partialFailureWhy": "無料・自前サーバーで起きやすく、たいてい設定の問題ではありません。",
@@ -135,7 +158,7 @@
     "apiStatusFailed": "接続失敗",
     "apiStatusTimeout": "接続がタイムアウトしました",
     "testConnection": "接続テスト",
-    "moreProviderSettings": "その他のプロバイダー設定",
+    "translationServiceSettings": "翻訳サービスの設定",
     "format": "フォーマット",
     "formatTooltip": "フォーマット：空行および先頭・末尾の空白を除去",
     "resultToSource": "結果 ➔ 原文",
@@ -178,14 +201,12 @@
     "errorHint429": "リクエストが多すぎます。しばらくしてから再試行してください",
     "errorHint456": "今期の翻訳クォータを使い切りました",
     "errorHint5xx": "サーバーエラーです。しばらくしてから再試行してください",
-    "errorHintRelay": "ネットワークエラー（CORS 制限の可能性があります）。「その他のプロバイダー設定」で「API 中継」を有効にしてください",
-    "errorHintRelay403": "API が 403 Forbidden を返しました。「その他のプロバイダー設定」で「API 中継」を有効にしてください",
+    "errorHintRelay": "ネットワークエラー（CORS 制限の可能性があります）。「翻訳サービスの設定」で「API 中継」を有効にしてください",
+    "errorHintRelay403": "API が 403 Forbidden を返しました。「翻訳サービスの設定」で「API 中継」を有効にしてください",
     "errorHintCors": "このアドレスに接続できません。アドレスが正しいか、サービス側でクロスオリジン（CORS）が許可されているかを確認してください。自前のゲートウェイやローカルモデルでは自分で有効にする必要があります。または自分の API 中継をご利用ください",
     "errorHintGeminiKey": "Gemini に接続できません。まずネットワークを確認してください（一部のネットワークでは Google サービスに直接接続できません）。ネットワークに問題がなければ、2026年6月19日以降 Google は無制限の API キーを拒否しています。AI Studio でキーを再生成する（デフォルトで制限付き）か、Google Cloud コンソールで既存キーに Gemini API 制限を追加してください",
     "rateLimitCooldown": "レート制限に達したため少し待機し、自動的に再試行します",
     "faqHeading": "よくある質問",
-    "homeIndexEyebrow": "索引",
-    "homeCategoryEyebrow": "分類 {n} 件",
     "openNavigation": "ナビゲーションを開く",
     "goHome": "ホームへ戻る",
     "primaryNav": "メインナビゲーション",
@@ -197,7 +218,24 @@
     "selectLanguage": "言語を選択",
     "noMatchFound": "該当なし",
     "backToTop": "トップへ戻る",
-    "exportOptions": "エクスポートオプション"
+    "exportOptions": "エクスポートオプション",
+    "searchToolsPlaceholder": "ツールや形式を検索（SRT、Markdown、JSON など）…",
+    "quickJump": "クイック移動",
+    "recentTools": "最近使用",
+    "pinnedTools": "ピン留め",
+    "pinTool": "ピン留めする",
+    "unpinTool": "ピン留めを解除",
+    "featuredTranslation": "AI 翻訳",
+    "trustOpenSource": "無料・オープンソース",
+    "trustLocalFirst": "ローカルブラウザ処理",
+    "trustMultiEngine": "30+ AI エンジン",
+    "footerTagline": "無料・オープンソース · 処理はお使いのブラウザ内で完結",
+    "commandPaletteHint": "↑↓ 選択 · Enter 開く · Esc 閉じる",
+    "progressProbing": "接続を確認中…",
+    "progressRateLimited": "レート制限のため待機中…",
+    "resumeTranslation": "翻訳を再開",
+    "retranslate": "もう一度翻訳",
+    "batchFilesExported": "{count} 件のファイルを出力しました"
   },
   "tools": {
     "subtitleTranslator": {
@@ -206,7 +244,7 @@
     },
     "jsonTranslate": {
       "title": "i18n JSON翻訳",
-      "description": "i18n 言語ファイルを一括翻訳、JSONPath マッチとキー名マッピングに対応"
+      "description": "i18n 言語ファイルを一括翻訳、JSONPath マッチとフィールドマッピングに対応"
     },
     "mdTranslator": {
       "title": "Markdown翻訳",
@@ -228,11 +266,11 @@
       "faq": [
         {
           "q": "ウェブサイトからダウンロードしたり、ウェブページからコピーした TXT 小説の書式が乱れている場合、このツールはどのような問題を修正できますか？",
-          "a": "小説TXTの7つの典型的な問題に対応：段落が短行に誤って分割される・各段落末の余分な空行・章タイトルの改行なし・段落先頭のインデントなし・広告行（「続きは xxx をご覧ください」「公式アカウントをフォロー」など）の混在・全角半角スペースの乱れ・繁簡字体の混用。チェックボックスで一括修正することも、個別に有効化することもできます。300万字超の長編小説も高速処理が可能です。"
+          "a": "小説TXTの7つの典型的な問題に対応：段落が短行に誤って分割される・各段落末の余分な空行・章タイトルの改行なし・段落先頭のインデントなし・広告行（「続きは xxx をご覧ください」「公式アカウントをフォロー」など）の混在・全角半角スペースの乱れ・繁簡字体の混用。チェックボックスで一括修正することも、個別に有効化することもできます。処理時間は文章の長さ、設定、端末によって変わります。"
         },
         {
           "q": "整理した TXT は Kindle・楽天 Kobo・BookWalker でそのまま使用できますか？章の目次は自動生成されますか？",
-          "a": "処理後の TXT は Kindle（Send-to-Kindle メール）・楽天 Kobo・BookWalker・FBReader・Moon+ Reader の書式要件に準拠しています。「章分割」を有効にすると各章の前に空行が追加され、Kindle が自動で目次を生成します。Kobo や BookWalker では、最良の目次体験のために Calibre で EPUB に変換してからインポートすることをお勧めします。TTS 読み上げユーザーは「重複行を削除」と「コンテンツフィルタリング」を有効にすることで広告の読み上げを防止できます。"
+          "a": "整形した TXT は Send to Kindle で取り込めます。章の整形では見出しと改行を調整します。クリックで移動できる目次が必要な場合は、目次付きの EPUB を別途作成してください。"
         },
         {
           "q": "繁体字版（台湾/香港）小説を簡体字に変換したい、または人名・地名を誤変換から守りたい場合は？",
@@ -240,7 +278,7 @@
         },
         {
           "q": "小説整理時に本文や会話が誤って削除されることはありますか？重複行ルールはどのように広告を識別しますか？",
-          "a": "重複行は「連続して完全に同一」のコンテンツ（例：繰り返し表示されるウェブサイト広告「本書初出：xxx」）のみを識別します。本文中のキャラクターの短い返答（「うん」「そうだ」など）は、連続重複パターンを検出するため誤削除されません。処理前に原本をバックアップし、処理後に文字数の変化（本文文字数の変化は5%未満が目安）を確認することをお勧めします。"
+          "a": "連続する重複行を削除すると、同じ行がまとめられ、繰り返しの台詞も対象になることがあります。章タイトルの統合では、前編・後編などの区分や、重複見出しに挟まれたページ番号以外の行を保持します。広告の除去は一般的な透かしや宣伝文句を手がかりにします。一括出力前に、単一テキストのプレビューで本文と章順を確認できます。"
         },
         {
           "q": "アップロードした小説はサーバーに保存されますか？",
@@ -253,7 +291,7 @@
         "隣接重複行検出 — 同一連続行（広告バナー繰り返し等）を削除",
         "字下げ（2 文字）、余分な空行削除、誤切断短行の修復",
         "繁体→簡体変換、全角/半角スペース正規化",
-        "300 万字以上の長編小説に対応、処理が高速",
+        "約 300 万字の長編小説を処理",
         "Kindle Send-to-Email、楽天 Kobo、BookWalker、Moon+ Reader と互換"
       ]
     },
@@ -263,7 +301,7 @@
     },
     "dataBatch": {
       "title": "データ一括処理",
-      "description": "Excel 表データの一括重複削除・列抽出・テキスト結合、複数ルールを順次実行"
+      "description": "表のデータを貼り付けると、最初の2列を基準に重複を除き、3列目を抽出します。2列目が Approved の場合は、3列目も重複判定に使います。"
     },
     "textJoiner": {
       "title": "テキスト結合ツール",
@@ -282,7 +320,7 @@
       "description": "フィールド値のマッピングと移行、JSONPath位置特定に対応"
     },
     "jsonValueSwapper": {
-      "title": "JSONキー値交換",
+      "title": "JSONフィールド値交換",
       "description": "2つのフィールドの値をワンクリックで交換"
     },
     "jsonNodeInserter": {
@@ -303,7 +341,7 @@
     },
     "dataParserImgPrompt": {
       "title": "IMGPromptデータ生成",
-      "description": "IMGPrompt JSONデータを一括生成"
+      "description": "IMGPrompt JSON 語彙データの一括生成とプレビュー"
     },
     "textDiff": {
       "title": "テキスト差分",
@@ -311,7 +349,7 @@
     },
     "braceExpander": {
       "title": "ブレース展開",
-      "description": "1 行のテンプレートから完全なリストへ一括展開（bash のブレース展開と同じ構文）"
+      "description": "1 行のテンプレートから完全なリストへ一括展開（Bash のブレース展開に対応）"
     }
   },
   "navigation": {
@@ -333,7 +371,7 @@
     "title": "ToolsByAI | 無料で使えるAI翻訳＆データ処理ツール集",
     "description": "ToolsByAI、20 個の無料ツール：字幕・Markdown・JSON i18n 翻訳、テキストや JSON 一括処理。30+ AI エンジン。",
     "homeTitle": "ToolsByAI ツールセット",
-    "homeDescription": "20 ツール。多言語翻訳、テキスト処理、JSONデータ変換など、開発者とクリエイターの効率向上を支援。",
+    "homeDescription": "テキストやファイルをまとめて処理し、1行ずつ編集したり何度もコピーして貼り付けたりする手間を省けます。",
     "ogTitle": "ToolsByAI | 無料で使えるAI翻訳＆データ処理ツール集",
     "ogDescription": "ToolsByAI、20 個の無料ツール：字幕・Markdown・JSON i18n 翻訳、テキストや JSON 一括処理。30+ AI エンジン。"
   },
@@ -344,8 +382,13 @@
     "failure": "コピーに失敗しました。手動でコピーしてください"
   },
   "NovelProcessor": {
+    "desktopReading": "TXT 小説をそのまま読むなら、オープンソースのデスクトップリーダー<link>書斎（Shuzhai）</link>をお試しください。",
+    "autoEncoding": "自動検出",
+    "reloadEditedSource": "元のファイルを再デコードして、編集内容を置き換えますか？",
     "processFailed": "処理に失敗しました",
-    "description": "中国語ネット小説テキストの整理に特化した設計で、ダウンロードした中国語小説の書式問題をワンクリックで修正します。スマート改行・第X章分割・段落インデント・繁簡変換・重複行削除・ゴミコンテンツフィルタリングなどの機能を統合し、雑然とした小説テキストを整然と読みやすい状態に変換します。",
+    "conversionLoadFailed": "変換辞書を読み込めませんでした。原文は保持されています。接続を確認し、もう一度処理を開始してください。ページを更新する前に原文をコピーしてください。",
+    "chapterSingleFileOnly": "章のショートカットは単一のテキストでのみ使えます。",
+    "description": "中国語小説の改行、字下げ、章の見出しを整えます。重複行の削除やキーワードでの絞り込みもできます。",
     "errorNoFile": "処理するファイルをアップロードしてください",
     "infoNoChapters": "有効な章タイトルが認識されなかったため、並び替えができません",
     "reorderComplete": "章の並び替えが完了しました（全 {chapters} 章）",
@@ -362,8 +405,7 @@
     "conversionNone": "変換なし",
     "lineEndNumbers": "行末数字を削除",
     "specialStartLabel": "結合しない行頭の文字",
-    "specialStartPlaceholder": "例：書名、まえがき…",
-    "specialStartAria": "結合しない行頭の文字",
+    "specialStartPlaceholder": "例：まえがき",
     "filterLabel": "コンテンツフィルタリング",
     "filterPlaceholder": "フィルタリングキーワードを入力（カンマ区切り）",
     "thresholdLabel": "長い行を保護",
@@ -382,7 +424,14 @@
     "chapterSplitDone": "章分割完了",
     "chapterSplitBtn": "章分割",
     "tooltipChapterReorder": "章の並び替え：章の順番に従って小説全体を並び替えます",
-    "chapterReorderBtn": "章の並び替え"
+    "chapterReorderBtn": "章の並び替え",
+    "chaptersDetected": "{count} 章を検出",
+    "noChaptersDetected": "章見出しが見つかりません",
+    "chaptersOutOfOrder": "章番号の順不同を検出",
+    "garbledDetected": "文字化けを検出しました。ファイルエンコードを切り替えてください",
+    "noInlineChapters": "分割が必要な同行の章見出しはありません",
+    "processSummary": "処理結果：{beforeLines} 行 → {afterLines} 行 · {beforeChars} 文字 → {afterChars} 文字",
+    "resetDefaultsDone": "デフォルト設定に戻しました"
   },
   "ProtectedRuleManager": {
     "drawerTitle": "カスタム置換ルール",
@@ -451,7 +500,6 @@
   },
   "NotFound": {
     "title": "ページが見つかりません",
-    "description": "アクセスしたページは存在しないか移動されました。",
-    "goHome": "ホームへ戻る"
+    "description": "アクセスしたページは存在しないか移動されました。"
   }
 }

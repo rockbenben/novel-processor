@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { FontSizeOutlined } from "@ant-design/icons";
+import { ReadOutlined } from "@ant-design/icons";
 import { useTranslations, useLocale } from "next-intl";
 import { getDocUrl } from "@/app/utils";
 import ToolPage from "@/app/components/styled/ToolPage";
@@ -13,7 +13,28 @@ const ClientPage = () => {
   const userGuideUrl = getDocUrl("guide/text/novel-processor.html", locale);
 
   return (
-    <ToolPage showExportFolder icon={<FontSizeOutlined />} toolKey="novelProcessor" description={t("description")} guideUrl={userGuideUrl}>
+    <ToolPage
+      showExportFolder
+      icon={<ReadOutlined />}
+      toolKey="novelProcessor"
+      guideUrl={userGuideUrl}
+      description={
+        <>
+          {t("description")}{" "}
+          {t.rich("desktopReading", {
+            link: (name) => (
+              <a
+                href="https://github.com/rockbenben/shuzhai/releases/latest"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: "var(--accent-text)", fontWeight: 600 }}
+                className="underline underline-offset-2">
+                {name}
+              </a>
+            ),
+          })}
+        </>
+      }>
       <NovelProcessor />
     </ToolPage>
   );

@@ -12,16 +12,30 @@
     "fileReadFailed": "Failed to read the file",
     "unrecognizedLangCodes": "Unrecognized language codes: {codes}",
     "ignoredLangCodes": "Ignored unrecognized language codes: {codes}",
+    "ignoredSourceLangCodes": "Ignored target language codes identical to the source language: {codes}",
     "partialExportFailed": "Failed to export some languages: {items}",
     "userGuide": "User guide",
-    "apiKeyPrivacy": "Saved in this browser only — never synced to a server.",
+    "apiKeyPrivacy": "Saved in this browser and sent with requests to the selected service. If a built-in proxy or custom relay is used, it also receives the key and text.",
     "dragAndDropText": "Click or drag file here to upload",
+    "dropFilesHere": "Drop files here",
+    "uploadFile": "Upload",
     "supportedFormats": "Supported formats:",
+    "unsupportedFileFormat": "Unsupported file format: {files} (supported: {formats})",
     "configuration": "Configuration",
     "operation": "Operation",
     "optional": "Optional",
     "pleaseWait": "Please wait...",
-    "pasteUploadContent": "Or type/paste text here",
+    "batchProcessing": "Processing {current}/{total}: {fileName}",
+    "batchResult": "Batch complete. {exported} of {total} files output.",
+    "browserDownloadRequested": "Sent to the browser for download: {fileName}",
+    "emptyResult": "Processing complete. The result is empty.",
+    "loadExample": "Load example",
+    "fileEncoding": "File encoding",
+    "resetDefaults": "Reset defaults",
+    "selectPreset": "Select preset",
+    "lineCount": "{count} lines",
+    "apiKey": "API Key",
+    "pasteUploadContent": "Type or paste text, or drag and drop files here",
     "example": "Example",
     "sourceLanguage": "Source language",
     "targetLanguage": "Target language",
@@ -81,7 +95,7 @@
     "sameLanguageTarget": "Source and target languages are the same; automatically adjusted the target to",
     "sameLanguageSource": "Source and target languages are the same; automatically adjusted the source to",
     "enterApiKey": "Enter API key or switch to Free API.",
-    "enterApiUrl": "Please configure the API URL in 'More provider settings'.",
+    "enterApiUrl": "Please configure the API URL in 'Translation service settings'.",
     "serviceUnavailable": "{service} is temporarily unreachable — check your network and the service address, try again later, or switch to a different translation service.",
     "serviceUnavailableSwitched": "{service} is temporarily unreachable — switched automatically to {fallback}. Check it and switch back in settings if you want to keep using it.",
     "noFileUploaded": "Please upload a file to process first.",
@@ -89,7 +103,6 @@
     "noSourceText": "Please enter or paste text content.",
     "textExtracted": "Text extracted, ",
     "sourceArea": "Input area",
-    "resultArea": "Result area",
     "translationMode": "Translation mode",
     "textProcessed": "Processing complete",
     "updateCount": "Updated entries",
@@ -105,6 +118,9 @@
     "replaceText": "Replace text",
     "generateJson": "Generate JSON",
     "exportSettingTooltip": "Export configuration to file",
+    "exportSettingsShare": "Export shareable settings",
+    "exportSettingsBackup": "Back up with credentials",
+    "exportSettingsBackupWarning": "This file contains API keys and connection settings in plain text. Keep it private.",
     "importSettingTooltip": "Import configuration from file",
     "exportSettingSuccess": "Settings exported",
     "exportSettingError": "Export failed, please retry",
@@ -115,6 +131,13 @@
     "removeCharsAfterTranslationTooltip": "Automatically remove specified characters after translation (separate multiple with spaces)",
     "search": "Search",
     "noMatches": "No matching tools",
+    "selectAllSupported": "Select all supported ({count})",
+    "zipMultiLanguage": "Download as one ZIP",
+    "zipMultiLanguageTooltip": "In multi-language mode, pack this file's translations into one ZIP. Avoids the browser blocking a run of separate downloads; one ZIP per source file.",
+    "zipExported": "ZIP exported: {fileName} ({count} files)",
+    "zipExportedToFolder": "Saved to {dir}: {fileName} (ZIP, {count} files)",
+    "zipTooLarge": "Estimated output is about {size} MB, above the {limit} MB packing limit — downloading files individually instead. Your browser may block multiple downloads; allow multiple downloads for this page, or set an export folder.",
+    "zipExportFailed": "ZIP export failed: {error}",
     "clearAll": "Clear all",
     "cancel": "Cancel",
     "apply": "Apply",
@@ -128,7 +151,7 @@
     "requestTimeoutSec": "Timeout",
     "requestTimeoutSecTooltip": "Maximum wait per request (seconds). LLM thinking takes longer; 180s or more recommended.",
     "customExportFilename": "Export filename pattern",
-    "customExportFilenameTooltip": "'{'name'}' = original filename, '{'lang'}' = language, '{'ext'}' = extension, '{'date'}' = date, '{'time'}' = time; in multi-language mode '{'lang'}' is added automatically to avoid name clashes",
+    "customExportFilenameTooltip": "'{'name'}' = original filename, '{'lang'}' = language code, '{'langName'}' = language name (spaces and parentheses become underscores), '{'ext'}' = extension, '{'date'}' = date, '{'time'}' = time; in multi-language mode '{'lang'}' is added automatically to avoid name clashes. Language names are not ISO codes, so media servers may not detect the language — use '{'lang'}' when that matters.",
     "partialFailureTitle": "{count} line(s) failed",
     "partialFailureDesc": "Those lines kept their original text, so the file structure is intact. Retry re-sends only them; the rest come from cache.",
     "partialFailureWhy": "Common with free and self-hosted endpoints — usually not a problem with your setup.",
@@ -148,7 +171,7 @@
     "apiStatusFailed": "Connection failed",
     "apiStatusTimeout": "Connection timed out",
     "testConnection": "Test connection",
-    "moreProviderSettings": "More provider settings",
+    "translationServiceSettings": "Translation service settings",
     "networkUnavailable": "Translation service is temporarily unreachable — could be a network issue or the service is having a hiccup. Please try again later, or switch to a different translation service.",
     "translationTimeout": "Translation request timed out — could be a slow network or the service is taking too long to respond. Please try again later, or switch to a different translation service.",
     "translationTimeoutLocal": "Local model translation timed out. Common causes: concurrency higher than your local server's parallel slots, so requests queue there until they time out; or the model stuck in a repeat loop (usually a wrong source language). Lower this service's \"Call parameters → Concurrent lines\", or raise \"Advanced settings → Timeout\", and make sure the selected source language matches the actual text.",
@@ -178,14 +201,12 @@
     "errorHint429": "Rate limit exceeded, please retry later",
     "errorHint456": "Translation quota exhausted for this billing period",
     "errorHint5xx": "Server error, please retry later",
-    "errorHintRelay": "Network error (possibly CORS) — enable \"API relay\" under \"More provider settings\"",
-    "errorHintRelay403": "The API returned 403 Forbidden — enable \"API relay\" under \"More provider settings\"",
+    "errorHintRelay": "Network error (possibly CORS) — enable \"API relay\" under \"Translation service settings\"",
+    "errorHintRelay403": "The API returned 403 Forbidden — enable \"API relay\" under \"Translation service settings\"",
     "errorHintCors": "Can't reach this endpoint — check the address, and make sure the service allows cross-origin requests (CORS). Self-hosted gateways and local models have to enable it themselves, or use your own API relay",
     "errorHintGeminiKey": "Cannot reach Gemini: check your network first (some networks cannot reach Google services directly). If the network is fine, Google has been rejecting unrestricted API keys since June 19, 2026 — regenerate your key in AI Studio (restricted by default) or add a Gemini API restriction to the old key in Google Cloud Console",
     "rateLimitCooldown": "Rate limited — pausing briefly, will retry automatically",
     "faqHeading": "FAQ",
-    "homeIndexEyebrow": "Index",
-    "homeCategoryEyebrow": "{n} categories",
     "openNavigation": "Open navigation",
     "goHome": "Go to homepage",
     "primaryNav": "Primary navigation",
@@ -197,12 +218,29 @@
     "selectLanguage": "Select language",
     "noMatchFound": "No match",
     "backToTop": "Back to top",
-    "exportOptions": "Export options"
+    "exportOptions": "Export options",
+    "searchToolsPlaceholder": "Search tools or formats (SRT, Markdown, JSON)...",
+    "quickJump": "Quick jump",
+    "recentTools": "Recently used",
+    "pinnedTools": "Pinned",
+    "pinTool": "Pin tool",
+    "unpinTool": "Unpin tool",
+    "featuredTranslation": "AI Translation",
+    "trustOpenSource": "Free & open source",
+    "trustLocalFirst": "Local browser processing",
+    "trustMultiEngine": "30+ AI engines",
+    "footerTagline": "Free & open source · Processing runs locally in your browser",
+    "commandPaletteHint": "↑↓ Navigate · Enter Open · Esc Close",
+    "progressProbing": "Checking connection…",
+    "progressRateLimited": "Rate limited, pausing…",
+    "resumeTranslation": "Resume translation",
+    "retranslate": "Translate again",
+    "batchFilesExported": "{count} files exported"
   },
   "tools": {
     "subtitleTranslator": {
       "title": "Subtitle Translator",
-      "description": "Batch translate SRT, ASS, SSA, VTT, SBV, LRC subtitles. 120+ languages"
+      "description": "Batch translate SRT, ASS, SSA, VTT, SBV, LRC subtitles. 130+ languages"
     },
     "jsonTranslate": {
       "title": "JSON Multi-Language Translator",
@@ -228,11 +266,11 @@
       "faq": [
         {
           "q": "My downloaded TXT novel has messy formatting — what issues can this tool fix?",
-          "a": "Fixes 7 common web-novel TXT problems: paragraphs broken into short lines, extra blank lines at paragraph ends, chapter headings missing line breaks, missing paragraph indentation, ad lines mixed in, inconsistent full-width/half-width spaces, and mixed Traditional/Simplified characters. Works for browser copy-paste, Word-exported TXT, fanfic compilations, and more. Check the rules you need and batch-fix in one pass; each rule can also be enabled individually. Supports novels of 3 million+ characters without slowdown."
+          "a": "Fixes 7 common web-novel TXT problems: paragraphs broken into short lines, extra blank lines at paragraph ends, chapter headings missing line breaks, missing paragraph indentation, ad lines mixed in, inconsistent full-width/half-width spaces, and mixed Traditional/Simplified characters. Works for browser copy-paste, Word-exported TXT, fanfic compilations, and more. Check the rules you need and batch-fix in one pass; each rule can also be enabled individually. Processing time depends on text length, settings, and the device."
         },
         {
           "q": "Can the formatted TXT be used directly with Kindle, FBReader, and other e-readers?",
-          "a": "Processed TXT meets the format requirements of Kindle (push email), FBReader, and other readers. Enabling \"Chapter split\" adds a blank line before each chapter so Kindle can auto-generate a table of contents. TTS users can enable \"Remove duplicate lines\" and \"Content filter\" to avoid the reader speaking ad content."
+          "a": "Import the formatted TXT with Send to Kindle. Chapter formatting adjusts headings and line breaks. To get a clickable table of contents, create an EPUB with navigation separately."
         },
         {
           "q": "My novel is in Traditional Chinese (Taiwan/HK) and I want Simplified — or I want to keep certain personal and place names from being converted by mistake. What should I do?",
@@ -240,7 +278,7 @@
         },
         {
           "q": "Will the tool accidentally delete actual story content or dialogue? How does duplicate detection work?",
-          "a": "Duplicate detection only targets content that appears identically on consecutive lines (e.g. a repeated ad like \"First published at xxx\"). Short dialogue replies like \"Yes\" or \"Mm\" in the body text are never removed, because the algorithm detects consecutive repetition, not single-line duplicates. Back up the original before processing; a body word-count change of less than 5% after processing confirms safety. Chapter splitting uses regex to match patterns like \"Chapter X\", \"X.\" and similar common formats."
+          "a": "Adjacent duplicate removal merges matching lines, including repeated dialogue. Chapter merging preserves marked installments and keeps lines between repeated headings except for page numbers. Ad cleanup looks for common watermarks and promotional phrases. Before exporting a batch, you can preview one text and check its content and chapter order."
         },
         {
           "q": "Is my novel uploaded to a server?",
@@ -253,7 +291,7 @@
         "Adjacent duplicate-line detection — identical consecutive lines like repeated ad banners are removed",
         "First-line indent (2 chars), strips extra blank lines, repairs mis-split short lines",
         "Traditional-to-Simplified conversion, full-width/half-width space normalization",
-        "Handles novels over 3 million characters with fast processing",
+        "Processes long novels of around 3 million characters",
         "Compatible with Kindle Send-to-Email, Kobo, FBReader, and Moon+ Reader"
       ]
     },
@@ -263,7 +301,7 @@
     },
     "dataBatch": {
       "title": "Batch Data Processor",
-      "description": "Excel batch data processing — dedup, column extraction, text merge, custom rules chained in sequence"
+      "description": "Paste table data to deduplicate by the first two columns and extract the third. When the second column is Approved, the third column is also used to identify duplicates."
     },
     "textJoiner": {
       "title": "Text Joiner",
@@ -303,7 +341,7 @@
     },
     "dataParserImgPrompt": {
       "title": "IMGPrompt Data Gen",
-      "description": "Batch generate IMGPrompt JSON data"
+      "description": "Batch generate and preview IMGPrompt JSON tag libraries"
     },
     "textDiff": {
       "title": "Text Diff",
@@ -333,7 +371,7 @@
     "title": "ToolsByAI | Free Open Source AI Translation & Data Tools",
     "description": "ToolsByAI: 20 free open-source tools for subtitle, Markdown, JSON i18n translation and text/JSON batch processing. 30+ AI engines.",
     "homeTitle": "ToolsByAI Toolset",
-    "homeDescription": "20 tools for translation, text, JSON, and data conversion. Boost efficiency for developers and creators.",
+    "homeDescription": "Work through text and files in batches, saving time on line-by-line edits and repeated copying and pasting.",
     "ogTitle": "ToolsByAI | Free Open Source AI Translation & Data Tools",
     "ogDescription": "ToolsByAI: 20 free open-source tools for subtitle, Markdown, JSON i18n translation and text/JSON batch processing. 30+ AI engines."
   },
@@ -344,8 +382,13 @@
     "failure": "Copy failed, please copy manually"
   },
   "NovelProcessor": {
+    "desktopReading": "Want to read TXT novels directly? Try <link>Shuzhai</link>, an open-source desktop reader.",
+    "autoEncoding": "Auto-detect",
+    "reloadEditedSource": "Decode the original file again and replace your edits?",
     "processFailed": "Processing failed",
-    "description": "Designed for formatting Chinese web novels, fixing layout issues from downloaded text in one click. Features smart line breaks, 第X章 chapter splitting, paragraph indentation, Simplified/Traditional conversion, duplicate-line removal, and junk-content filtering — turning messy novel text into clean, readable content.",
+    "conversionLoadFailed": "The conversion dictionary could not load. Your source text is still here. Check your connection and start processing again. Copy your text before refreshing.",
+    "chapterSingleFileOnly": "Chapter shortcuts apply to a single text only.",
+    "description": "Clean up line breaks, indentation, and chapter headings in Chinese novels. You can also remove duplicate lines or filter content by keyword.",
     "errorNoFile": "Please upload a file to process",
     "infoNoChapters": "No valid chapter headings detected, reorder unavailable",
     "reorderComplete": "Chapter reorder complete ({chapters} chapters)",
@@ -361,9 +404,8 @@
     "rulesInactiveHint": "Active only when Traditional/Simplified conversion is enabled",
     "conversionNone": "None",
     "lineEndNumbers": "Remove trailing numbers",
-    "specialStartLabel": "Line starts that stay separate",
-    "specialStartPlaceholder": "e.g. title, preface...",
-    "specialStartAria": "Line starts that stay separate",
+    "specialStartLabel": "Prefix to keep a line separate",
+    "specialStartPlaceholder": "e.g. Preface",
     "filterLabel": "Content filter",
     "filterPlaceholder": "Enter filter keywords (comma-separated)",
     "thresholdLabel": "Protect long lines",
@@ -375,14 +417,21 @@
     "hintChapterSplit": "Move a chapter heading stuck on the same line as the body text onto its own line",
     "hintMergeChapterTitles": "When a chapter title repeats, merge them into one and automatically keep the more complete version",
     "hintLineEndNumbers": "Remove stray page numbers or digits at the end of each line",
-    "hintSpecialStart": "Lines starting with this text will not be merged into the previous paragraph",
+    "hintSpecialStart": "With smart line breaks on, a line starting with this text stays in its own paragraph",
     "hintFilter": "Delete lines that contain these keywords",
     "hintThreshold": "Lines longer than this many characters are kept even if they contain a keyword (0 = off)",
     "tooltipChapterSplitOnly": "Chapter split only: split on chapter headings only, do not modify other content",
     "chapterSplitDone": "Chapter split complete",
     "chapterSplitBtn": "Chapter split",
     "tooltipChapterReorder": "Chapter reorder: reorder the entire novel by chapter numbers",
-    "chapterReorderBtn": "Chapter reorder"
+    "chapterReorderBtn": "Chapter reorder",
+    "chaptersDetected": "{count, plural, one {# chapter} other {# chapters}} detected",
+    "noChaptersDetected": "No chapter headings detected",
+    "chaptersOutOfOrder": "Chapters appear out of order",
+    "garbledDetected": "Garbled characters detected — try switching file encoding",
+    "noInlineChapters": "No inline chapter headings needed splitting",
+    "processSummary": "Processed: {beforeLines} → {afterLines} lines · {beforeChars} → {afterChars} chars",
+    "resetDefaultsDone": "Settings restored to defaults"
   },
   "ProtectedRuleManager": {
     "drawerTitle": "Custom replacement rules",
@@ -451,7 +500,6 @@
   },
   "NotFound": {
     "title": "Page not found",
-    "description": "The page you visited doesn't exist or has been moved.",
-    "goHome": "Back to home"
+    "description": "The page you visited doesn't exist or has been moved."
   }
 }

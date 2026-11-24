@@ -213,8 +213,15 @@ export const pickExportDir = async (toolKey: string): Promise<string | null> => 
     // AbortError = 用户取消 / 目录被 Chrome 拒；SecurityError = 手势失效（上面的
     // 补授权对话框停留超过 ~5s 就会烧掉 transient activation）。两者都不是故障，
     // 按「没选成」处理，别弹「无法设置导出目录」。
+    //
+    // NotAllowedError = Chromium 的「同一页面同时只许一个 picker」。桌面壳里那条是
+    // 【常规路径】不是故障：那个对话框是独立顶层窗口，会落在应用窗口后面，用户以为
+    // 没弹出来就又点一次。这里不许抛，否则调用方只能报「无法设置导出目录」——而用户
+    // 什么都没做错，第一个对话框还开着、选完就生效。
+    // ⚠ 别改成「加一个 in-flight 标志把按钮禁掉」：对话框可能在窗口隐藏时被销毁而
+    // 不回写完成状态（实测），那份标志会跟着永久卡住，把一个可点的控件换成点不动的。
     const name = (error as DOMException)?.name;
-    if (name === "AbortError" || name === "SecurityError") return null;
+    if (name === "AbortError" || name === "SecurityError" || name === "NotAllowedError") return null;
     throw error;
   }
   await set(keyFor(toolKey), handle, exportStore);
@@ -242,7 +249,7 @@ export const clearExportDir = async (toolKey: string): Promise<void> => {
 // 代价是重跑会攒 `(1) (2)`，但那跟丢原文不是一个量级。
 const MAX_UNIQUE_TRIES = 100;
 
-const uniqueFileName = async (dir: ExportDirHandle, fileName: string): Promise<string | null> => {
+const createUniqueFile = async (dir: ExportDirHandle, fileName: string) => {
   const dot = fileName.lastIndexOf(".");
   const base = dot > 0 ? fileName.slice(0, dot) : fileName;
   const ext = dot > 0 ? fileName.slice(dot) : "";
@@ -253,11 +260,25 @@ const uniqueFileName = async (dir: ExportDirHandle, fileName: string): Promise<s
     } catch (error) {
       // NotFoundError = 这个名字空着，用它。其他错误（名字对文件系统非法、权限
       // 刚被撤）说明探测本身不可靠 —— 交给调用方退回下载目录，别赌着写下去。
-      if ((error as DOMException)?.name === "NotFoundError") return candidate;
+      if ((error as DOMException)?.name === "NotFoundError") {
+        return { name: candidate, file: await dir.getFileHandle(candidate, { create: true }) };
+      }
       throw error;
     }
   }
   return null; // 100 个都占着：退回浏览器下载，也不悄悄盖掉第 100 个
+};
+
+// getFileHandle has no exclusive-create option. Reserve under one lock across
+// same-origin tabs and tools: "movie (1).srt" can also be a requested name.
+// Release once the entry exists, so large writes can still proceed in parallel.
+let pendingReservation = Promise.resolve();
+const reserveFile = (dir: ExportDirHandle, fileName: string) => {
+  const create = () => createUniqueFile(dir, fileName);
+  if (navigator.locks) return navigator.locks.request("tools-by-ai-export-reserve", create);
+  const reservation = pendingReservation.then(create);
+  pendingReservation = reservation.then(() => {}, () => {});
+  return reservation;
 };
 
 /**
@@ -287,9 +308,9 @@ export const writeToExportDir = async (blob: Blob, fileName: string): Promise<{ 
   if (!dir) return null;
   let created: string | null = null;
   try {
-    const name = await uniqueFileName(dir, fileName);
-    if (!name) return null;
-    const file = await dir.getFileHandle(name, { create: true });
+    const reserved = await reserveFile(dir, fileName);
+    if (!reserved) return null;
+    const { name, file } = reserved;
     created = name; // 文件此刻已经建出来了（0 字节），下面任何一步失败都要收拾
     const writable = await file.createWritable();
     await writable.write(blob);
@@ -298,7 +319,7 @@ export const writeToExportDir = async (blob: Blob, fileName: string): Promise<{ 
   } catch (error) {
     console.error("Export folder write failed — falling back to the download folder:", error);
     // 半成品必须清掉：0 字节的文件既像一份译文（用户点开才发现是空的，而真件已经
-    // 落在下载目录），又会把下次导出的让路顶到 (1)。这个名字是 uniqueFileName 刚
+    // 落在下载目录），又会把下次导出的让路顶到 (1)。这个名字是 reserveFile 刚
     // 验过【空着】的，删它碰不到用户原有的文件。
     if (created) await dir.removeEntry(created).catch(() => {});
     return null;
