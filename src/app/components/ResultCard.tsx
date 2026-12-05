@@ -1,5 +1,6 @@
 "use client";
 
+import "./resultCard.css";
 import { Button, Space, Input, Tooltip, Card } from "antd";
 import { CopyOutlined, DownloadOutlined, SwapOutlined, ClearOutlined } from "@ant-design/icons";
 import { useTranslations } from "next-intl";
@@ -110,7 +111,7 @@ const ResultCard = ({
           <span>{displayTitle}</span>
         </span>
       }
-      className={`result-card h-full${className ? ` ${className}` : ""}`}
+      className={`text-editor-card result-card h-full${className ? ` ${className}` : ""}`}
       extra={
         <Space wrap size="small">
           {onFormat && (
