@@ -5,14 +5,13 @@ import dynamic from "next/dynamic";
 import { Alert, Button, ConfigProvider, Input, InputNumber, Typography, Space, Flex, App, Tooltip, Switch, Spin, Row, Col, Collapse, Divider, Progress, Segmented, Select, Card, Tag, theme } from "antd";
 import { ScissorOutlined, OrderedListOutlined, PlayCircleOutlined, ControlOutlined, UndoOutlined, WarningOutlined, FileTextOutlined } from "@ant-design/icons";
 import {
-  describeExport,
-  downloadFile,
   getFileTypePresetConfig,
   splitTextIntoLines,
 } from "@/app/utils";
 import { useTextStats } from "@/app/hooks/useTextStats";
 import { useCopyToClipboard } from "@/app/hooks/useCopyToClipboard";
 import { reorderChaptersByTitle, splitInlineChapterTitles, formatNovelText, inspectNovelSource } from "./novelUtils";
+import { processTextFiles, type BatchProgress, type BatchReport } from "@/app/lib/processTextFiles";
 import useFileUpload from "@/app/hooks/useFileUpload";
 import { useResetOnSourceChange } from "@/app/hooks/useResetOnSourceChange";
 import { useLocalStorage } from "@/app/hooks/useLocalStorage";
@@ -40,9 +39,7 @@ const fileEncodingOptions = [
   { value: "euc-kr", label: "EUC-KR" },
 ];
 
-type BatchReport = { details: string[]; exported: number; failed: number };
 type RunSummary = { beforeLines: number; afterLines: number; beforeChars: number; afterChars: number };
-type BatchProgress = { current: number; total: number; fileName: string };
 type TextConverter = (input: string) => string;
 
 const buildRunSummary = (before: string, after: string): RunSummary => ({
@@ -235,42 +232,12 @@ const NovelProcessor = () => {
       message.error(t("errorNoFile"));
       return;
     }
-
-    const items = fileList.filter((item): item is (typeof fileList)[number] & { localFile: File } => Boolean(item.localFile));
-    const report: BatchReport = { details: [], exported: 0, failed: 0 };
-    for (const [index, { localFile: file, encoding }] of items.entries()) {
-      if (!mounted.current) return;
-      setBatchProgress({ current: index + 1, total: items.length, fileName: file.name });
-      const input = await new Promise<string | null>((resolve) => readFile(file, resolve, () => resolve(null), encoding));
-      if (!mounted.current) return;
-      if (input === null) {
-        report.failed++;
-        report.details.push(`${file.name} · ${tCommon("fileReadFailed")}`);
-        continue;
-      }
-      const output = await processText(input, converter);
-      if (!mounted.current) return;
-      if (output === null) {
-        report.failed++;
-        report.details.push(`${file.name} · ${t("processFailed")}`);
-        continue;
-      }
-      if (!output) {
-        report.details.push(`${file.name} · ${tCommon("emptyResult")}`);
-        continue;
-      }
-      try {
-        const saved = await downloadFile(output, file.name);
-        const detail = saved.dir ? describeExport(tCommon, saved) : tCommon("browserDownloadRequested", { fileName: saved.fileName });
-        report.exported++;
-        report.details.push(saved.fileName === file.name ? detail : `${file.name} · ${detail}`);
-      } catch (error) {
-        console.error("小说导出失败:", error);
-        report.failed++;
-        report.details.push(tCommon("exportFailed", { fileName: file.name }));
-      }
-    }
-    if (mounted.current) setBatchReport(report);
+    const report = await processTextFiles({
+      fileList, readFile, processText: (input) => processText(input, converter),
+      isMounted: () => mounted.current, onProgress: setBatchProgress,
+      t: tCommon, processError: t("processFailed"),
+    });
+    if (report && mounted.current) setBatchReport(report);
   };
 
   const handleProcess = async () => {
