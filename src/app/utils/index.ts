@@ -1,4 +1,3 @@
-export * from "./delimitedText";
 export * from "./encoding";
 export * from "./errorUtils";
 export * from "./exportDir";
