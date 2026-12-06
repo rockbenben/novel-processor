@@ -1,21 +1,13 @@
 "use client";
 
 import { useMemo, useState, useCallback } from "react";
+import { sanitizeProtectedTerm } from "js-opencc/core";
 import { dedupRules, effectiveCount, findEmpty, findShadowed } from "./ruleAnalysis";
 import type { Direction, IssueKind, Issues, ProtectedRule, RuleRow, SortMode, Stats } from "./types";
 
-// PUA Plane 0 是 js-opencc 内部占位符段 — 用户输入需剔除
 const sanitizeRuleField = (s: string): string =>
-  Array.from(s)
-    .filter((c) => {
-      const cp = c.codePointAt(0)!;
-      return cp < 0xe000 || cp > 0xf8ff;
-    })
-    .join("")
-    // Tab/换行是 TSV 导出的字段/记录分隔符 —— 值里含 tab(如从表格粘贴,单行 input
-    // 不会剥 tab)会让导出行多出一列、re-import 按首个 tab 切分后 from/to 错位甚至
-    // 整条丢失(静默数据损坏)。折成空格从源头杜绝(同 glossary 的 cleanCell)。
-    .replace(/[\t\r\n]+/g, " ");
+  // Keep each editable field in one cell when the rules are exported as TSV.
+  sanitizeProtectedTerm(s).replace(/[\t\r\n]+/g, " ");
 
 export type RuleManagerAPI = {
   activeKey: Direction;

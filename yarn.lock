@@ -3208,10 +3208,10 @@ jiti@^2.7.0:
   resolved "https://registry.npmmirror.com/jiti/-/jiti-2.7.0.tgz#974228f2f4ca2bc21885a1797b45fea68e950c64"
   integrity sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==
 
-js-opencc@^1:
-  version "1.4.5"
-  resolved "https://registry.npmmirror.com/js-opencc/-/js-opencc-1.4.5.tgz#ae1a87ce2eb6b5e611493cda3048f974c8099fe3"
-  integrity sha512-ghLkCQC2YnGqZEirVwa/557I8Qny4OPAAsEnvLC3YYmhnNFTh3Q6QwfgcwVD1gbz2gNlQDyPR7tyySs8aXHQtQ==
+js-opencc@^1.4.7:
+  version "1.4.7"
+  resolved "https://registry.npmjs.org/js-opencc/-/js-opencc-1.4.7.tgz#95b90a2f0f9a30f3d8b92dcee503ebe8f197f582"
+  integrity sha512-9kjYuGHLpJnKnJdjMQ2hRJf9QuAi6Eaz9uFtgaX9EfqEFlgoRMAtA63bQS38gSyhHwDiyP9zguxb12s9EpuzAg==
 
 "js-tokens@^3.0.0 || ^4.0.0", js-tokens@^4.0.0:
   version "4.0.0"

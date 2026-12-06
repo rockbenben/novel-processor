@@ -21,7 +21,7 @@ import ToggleRow from "@/app/components/styled/ToggleRow";
 import UploadSourceCard from "@/app/components/UploadSourceCard";
 import { useRevealResult } from "@/app/hooks/useRevealResult";
 import { useTranslations } from "next-intl";
-import { ProtectedRulePanel, effectiveCount, useProtectedRules } from "@/app/components/protectedRuleManager";
+import { createProtectedConverter, ProtectedRulePanel, effectiveCount, useProtectedRules } from "@/app/components/protectedRuleManager";
 import { useFileExport } from "@/app/hooks/useFileExport";
 
 const ProtectedRuleDrawer = dynamic(() => import("@/app/components/protectedRuleManager/ProtectedRuleDrawer"), { ssr: false });
@@ -195,11 +195,9 @@ const NovelProcessor = () => {
   const loadConverter = async (): Promise<TextConverter | undefined> => {
     if (conversionMode !== "t2s" && conversionMode !== "s2t") return undefined;
     const rules = enableProtectedRules ? (conversionMode === "s2t" ? s2tRules : t2sRules) : [];
-    const protectedDict = rules.filter((r) => r.from && r.to).map((r) => [r.from, r.to]);
-    // 空数组表示关闭保护词典，也可跳过浏览器不需要的 node:fs 自动加载。
-    const fromTo = conversionMode === "t2s" ? ({ from: "tw" as const, to: "cn" as const }) : ({ from: "cn" as const, to: "tw" as const });
-    const { createConverter } = await import("js-opencc");
-    return createConverter(fromTo, protectedDict);
+    return conversionMode === "t2s"
+      ? createProtectedConverter({ from: "tw", to: "cn" }, rules)
+      : createProtectedConverter({ from: "cn", to: "tw" }, rules);
   };
 
   const processText = async (input: string, converter: TextConverter | undefined): Promise<string | null> => {

@@ -6,3 +6,4 @@ export { default as ProtectedRulePanel } from "./ProtectedRulePanel";
 export type { ProtectedRule } from "./types";
 export { effectiveCount } from "./ruleAnalysis";
 export { useProtectedRules } from "./useProtectedRules";
+export { createProtectedConverter } from "./createProtectedConverter";
