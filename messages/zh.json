@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "导出文件格式",
     "exportFolder": "导出目录",
     "exportFolderDefault": "导出会保存到默认下载目录。",
     "exportFolderBlocked": "浏览器不允许选「桌面 / 文档 / 下载 / 用户目录」本身，请选子文件夹或任意其他文件夹。",
@@ -339,7 +340,6 @@
     "chapterReorderBtn": "章节重排",
     "chaptersDetected": "识别到 {count} 章",
     "noChaptersDetected": "未识别到章节标题",
-    "chaptersOutOfOrder": "检测到章序错乱",
     "garbledDetected": "含疑似乱码字符，建议切换文件编码",
     "noInlineChapters": "未检测到需要拆分的同行章节标题",
     "processSummary": "本次处理：{beforeLines} 行 → {afterLines} 行 · {beforeChars} 字 → {afterChars} 字",

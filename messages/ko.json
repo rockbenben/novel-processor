@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "내보내기 파일 형식",
     "exportFolder": "내보내기 폴더",
     "exportFolderDefault": "내보낸 파일은 기본 다운로드 폴더에 저장됩니다.",
     "exportFolderBlocked": "브라우저는 바탕 화면·문서·다운로드·사용자 폴더 자체를 허용하지 않으니 하위 폴더나 다른 폴더를 선택하세요.",
@@ -291,7 +292,6 @@
     "chapterReorderBtn": "장 재정렬",
     "chaptersDetected": "{count}개 장 감지됨",
     "noChaptersDetected": "장 제목이 감지되지 않음",
-    "chaptersOutOfOrder": "장 순서 오류 감지됨",
     "garbledDetected": "깨진 문자 감지됨 — 파일 인코딩을 변경해 보세요",
     "noInlineChapters": "분리할 같은 줄 장 제목이 없습니다",
     "processSummary": "처리 결과: {beforeLines}줄 → {afterLines}줄 · {beforeChars}자 → {afterChars}자",
@@ -336,7 +336,7 @@
     "colTo": "대체 후",
     "fromEmpty": "원래 단어가 비어 있음",
     "toEmpty": "대체 단어가 비어 있음",
-    "shadowedTooltip": "제 {rowNumber}행에 덮어씌워졌으며 실제 변환 결과는 '{winnerTo}'입니다",
+    "shadowedTooltip": "제 {rowNumber}행에 덮어씌워졌으며 실제 변환 결과는 ''{winnerTo}''입니다",
     "emptyTable": "규칙이 없습니다. '규칙 추가'를 클릭하여 시작하세요.",
     "noRulesYet": "규칙이 없습니다",
     "enableProtectedRules": "사용자 정의 치환 활성화",

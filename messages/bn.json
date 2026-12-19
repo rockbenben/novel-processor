@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "রপ্তানির ফাইল ফরম্যাট",
     "exportFolder": "এক্সপোর্ট ফোল্ডার",
     "exportFolderDefault": "এক্সপোর্ট করা ফাইল ডিফল্ট ডাউনলোড ফোল্ডারে যায়।",
     "exportFolderBlocked": "ব্রাউজার ডেস্কটপ, ডকুমেন্টস, ডাউনলোড ও ইউজার ফোল্ডার সরাসরি নিতে দেয় না — সাবফোল্ডার বা অন্য ফোল্ডার বাছুন।",
@@ -291,7 +292,6 @@
     "chapterReorderBtn": "অধ্যায় পুনর্বিন্যাস",
     "chaptersDetected": "{count}টি অধ্যায় শনাক্ত হয়েছে",
     "noChaptersDetected": "কোনো অধ্যায়ের শিরোনাম পাওয়া যায়নি",
-    "chaptersOutOfOrder": "অধ্যায়ের ক্রম এলোমেলো দেখাচ্ছে",
     "garbledDetected": "বিকৃত অক্ষর শনাক্ত হয়েছে — ফাইল এনকোডিং বদলে দেখুন",
     "noInlineChapters": "আলাদা করার মতো কোনো ইনলাইন অধ্যায় শিরোনাম নেই",
     "processSummary": "প্রক্রিয়া সম্পন্ন: {beforeLines} → {afterLines} লাইন · {beforeChars} → {afterChars} অক্ষর",

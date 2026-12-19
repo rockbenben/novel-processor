@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "निर्यात फ़ाइल का फ़ॉर्मैट",
     "exportFolder": "निर्यात फ़ोल्डर",
     "exportFolderDefault": "निर्यात डिफ़ॉल्ट डाउनलोड फ़ोल्डर में सहेजे जाते हैं।",
     "exportFolderBlocked": "ब्राउज़र डेस्कटॉप, दस्तावेज़, डाउनलोड और उपयोगकर्ता फ़ोल्डर को सीधे नहीं चुनने देता — कोई सबफ़ोल्डर या दूसरा फ़ोल्डर चुनें।",
@@ -291,7 +292,6 @@
     "chapterReorderBtn": "चैप्टर पुनः क्रमबद्ध",
     "chaptersDetected": "{count} अध्याय मिले",
     "noChaptersDetected": "कोई अध्याय शीर्षक नहीं मिला",
-    "chaptersOutOfOrder": "अध्यायों का क्रम गड़बड़ लगता है",
     "garbledDetected": "विकृत अक्षर मिले — फ़ाइल एन्कोडिंग बदलकर देखें",
     "noInlineChapters": "अलग करने के लिए कोई इनलाइन अध्याय शीर्षक नहीं मिला",
     "processSummary": "प्रोसेस पूर्ण: {beforeLines} → {afterLines} पंक्तियाँ · {beforeChars} → {afterChars} अक्षर",

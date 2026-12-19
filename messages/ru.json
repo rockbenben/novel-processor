@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "Формат экспорта",
     "exportFolder": "Папка для экспорта",
     "exportFolderDefault": "Экспорт сохраняется в папку загрузок по умолчанию.",
     "exportFolderBlocked": "Браузер не разрешает выбирать сами «Рабочий стол», «Документы», «Загрузки» и папку пользователя — выберите вложенную или любую другую папку.",
@@ -291,7 +292,6 @@
     "chapterReorderBtn": "Переставить главы",
     "chaptersDetected": "Обнаружено глав: {count}",
     "noChaptersDetected": "Заголовки глав не обнаружены",
-    "chaptersOutOfOrder": "Нарушен порядок глав",
     "garbledDetected": "Обнаружены повреждённые символы — попробуйте сменить кодировку",
     "noInlineChapters": "Строчных заголовков для разделения не найдено",
     "processSummary": "Обработано: {beforeLines} → {afterLines} строк · {beforeChars} → {afterChars} симв.",

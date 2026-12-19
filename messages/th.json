@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "รูปแบบไฟล์ส่งออก",
     "exportFolder": "โฟลเดอร์สำหรับส่งออก",
     "exportFolderDefault": "ไฟล์ที่ส่งออกจะไปอยู่ในโฟลเดอร์ดาวน์โหลดเริ่มต้น",
     "exportFolderBlocked": "เบราว์เซอร์ไม่ยอมรับเดสก์ท็อป เอกสาร ดาวน์โหลด และโฟลเดอร์ผู้ใช้โดยตรง ให้เลือกโฟลเดอร์ย่อยหรือโฟลเดอร์อื่น",
@@ -291,7 +292,6 @@
     "chapterReorderBtn": "จัดเรียงบทใหม่",
     "chaptersDetected": "ตรวจพบ {count} บท",
     "noChaptersDetected": "ไม่พบหัวข้อบท",
-    "chaptersOutOfOrder": "ลำดับบทไม่เรียงตามลำดับ",
     "garbledDetected": "พบอักขระผิดเพี้ยน ลองเปลี่ยนการเข้ารหัสไฟล์",
     "noInlineChapters": "ไม่พบหัวข้อบทที่ติดกับเนื้อหาที่ต้องแยก",
     "processSummary": "ประมวลผลแล้ว: {beforeLines} → {afterLines} บรรทัด · {beforeChars} → {afterChars} ตัวอักษร",

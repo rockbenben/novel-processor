@@ -1,4 +1,4 @@
-import { splitTextIntoLines, compressNewlines, isChapterTitleLine, isChapterTitleTooLong, detectChapterUnit, pricePrefix, normalizeNewlines, toHalfWidth, cleanLines, filterLines, splitParagraph, dedupeAdjacentLines, isSeparatorBar, escapeRegExp, pureNumberRegex, novelSectionHeaderRegex, specialLineStartRegex, numberStartRegex, punctuationEndRegex, numberEndRegex, CHAPTER_MARKERS, CHAPTER_TITLE_MAX_LEN } from "@/app/utils";
+import { splitTextIntoLines, compressNewlines, isChapterTitleLine, isChapterTitleTooLong, detectChapterUnit, isNumericProse, normalizeNewlines, toHalfWidth, cleanLines, filterLines, splitParagraph, dedupeAdjacentLines, isSeparatorBar, escapeRegExp, pureNumberRegex, novelSectionHeaderRegex, specialLineStartRegex, numberStartRegex, punctuationEndRegex, numberEndRegex, CHAPTER_MARKERS, CHAPTER_TITLE_MAX_LEN } from "@/app/utils";
 
 // 只折叠章节、栏目及广告规则涉及的字形。逐字替换保留匹配下标，裁剪时仍使用原文。
 const matchingVariants: Record<string, string> = {
@@ -92,6 +92,8 @@ export const romanToInt = (s: string): number | null => {
 
 const chineseChapterPrefix = /^(?:(?:正文卷?|番外篇?)\s*)?第?\s{0,4}([\d〇零一二两三四五六七八九十百千万萬壹贰叁肆伍陆柒捌玖拾佰仟]+)\s{0,4}([章节卷集幕回部篇册])/;
 const englishChapterPrefix = /^(?:chapter|ch)\.?\s*(\d+|[ivxlcdm]+)(?=$|[\s.、:：\-—])/i;
+const compactRomanPrefix = /^ch[ivxlcdm]/i;
+const romanNumeral = /^m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})$/i;
 const numericChapterPrefix = /^\d{1,5}(?=[:：,.，． 、_—\-【])/;
 const frontMatter = /^(?:序章|序言|引子|前言|卷首语|扉页|楔子)/;
 const backMatter = /^(?:终章|后记|附录|尾声|番外)/;
@@ -110,11 +112,13 @@ const readChapterNumber = (normalized: string): ChapterNumber | null => {
   const english = normalized.match(englishChapterPrefix);
   if (english) {
     const ordinal = english[1];
+    // 无分隔的 ch 只接受标准罗马数字，避免把 chill、child 当成章号。
+    if (compactRomanPrefix.test(normalized) && !romanNumeral.test(ordinal)) return null;
     const order = /^\d/.test(ordinal) ? Number(ordinal) : romanToInt(ordinal);
     return { order, marker: null, end: english[0].length };
   }
   const numeric = normalized.match(numericChapterPrefix)?.[0];
-  return numeric && !pricePrefix.test(normalized) ? { order: Number(numeric), marker: null, end: numeric.length } : null;
+  return numeric && !isNumericProse(normalized) ? { order: Number(numeric), marker: null, end: numeric.length } : null;
 };
 
 export const extractChapterOrder = (title: string): number | null =>
@@ -125,7 +129,7 @@ const parseChapterTitle = (line: string, unit: string | null): ChapterTitle | nu
   if (!text || isChapterTitleTooLong(text)) return null;
   const normalized = normalizeChapterText(text);
   const number = readChapterNumber(normalized);
-  const english = englishChapterPrefix.test(normalized);
+  const english = number?.marker === null && englishChapterPrefix.test(normalized);
   const numberedBook = number?.marker === "册" && /^第/.test(normalized) && /^(?:$|[\s：:])/.test(normalized.slice(number.end));
   if (!english && !numberedBook && !isChapterTitleLine(normalized, unit)) return null;
 
@@ -601,37 +605,18 @@ export const formatNovelText = async (text: string, opts: NovelFormatOptions): P
 
 export interface NovelSourceInspection {
   chapters: number;
-  outOfOrder: boolean;
   hasGarbled: boolean;
 }
 
-/**
- * 轻量预检单篇小说原文：统计识别出的章节数、判断同一卷内是否存在章序错乱，
- * 并检测 U+FFFD 解码乱码占位符，以便在用户点「开始处理」前提前提示。
- */
 export const inspectNovelSource = (text: string): NovelSourceInspection => {
-  if (!text.trim()) return { chapters: 0, outOfOrder: false, hasGarbled: false };
   const hasGarbled = text.includes("\uFFFD");
   const lines = splitTextIntoLines(text);
   const unit = detectNovelChapterUnit(lines);
   let chapters = 0;
-  let outOfOrder = false;
-  let lastOrder: number | null = null;
 
   for (const line of lines) {
-    const heading = parseChapterTitle(line, unit);
-    if (!heading) continue;
-    chapters++;
-    if (heading.section === "volume") {
-      // 新分卷重置卷内章节顺序计数。
-      lastOrder = null;
-    } else if (heading.section === null && heading.order !== null) {
-      if (lastOrder !== null && heading.order < lastOrder) {
-        outOfOrder = true;
-      }
-      lastOrder = heading.order;
-    }
+    if (parseChapterTitle(line, unit)) chapters++;
   }
 
-  return { chapters, outOfOrder, hasGarbled };
+  return { chapters, hasGarbled };
 };

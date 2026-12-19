@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "Export file format",
     "exportFolder": "Export folder",
     "exportFolderDefault": "Exports go to your default download folder.",
     "exportFolderBlocked": "The browser won't accept the Desktop, Documents, Downloads or user folder itself — pick a subfolder or any other folder.",
@@ -291,7 +292,6 @@
     "chapterReorderBtn": "Chapter reorder",
     "chaptersDetected": "{count, plural, one {# chapter} other {# chapters}} detected",
     "noChaptersDetected": "No chapter headings detected",
-    "chaptersOutOfOrder": "Chapters appear out of order",
     "garbledDetected": "Garbled characters detected — try switching file encoding",
     "noInlineChapters": "No inline chapter headings needed splitting",
     "processSummary": "Processed: {beforeLines} → {afterLines} lines · {beforeChars} → {afterChars} chars",

@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "Formato de exportación",
     "exportFolder": "Carpeta de exportación",
     "exportFolderDefault": "Las exportaciones van a la carpeta de descargas predeterminada.",
     "exportFolderBlocked": "El navegador no acepta el Escritorio, Documentos, Descargas ni la carpeta de usuario en sí: elige una subcarpeta u otra carpeta.",
@@ -291,7 +292,6 @@
     "chapterReorderBtn": "Reordenar capítulos",
     "chaptersDetected": "{count, plural, one {# capítulo} other {# capítulos}} detectados",
     "noChaptersDetected": "No se detectaron títulos de capítulo",
-    "chaptersOutOfOrder": "Capítulos desordenados",
     "garbledDetected": "Caracteres corruptos detectados; prueba cambiar la codificación",
     "noInlineChapters": "No hay títulos de capítulo en línea que dividir",
     "processSummary": "Procesado: {beforeLines} → {afterLines} líneas · {beforeChars} → {afterChars} caracteres",

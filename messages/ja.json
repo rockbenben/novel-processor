@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "エクスポート形式",
     "exportFolder": "エクスポート先フォルダー",
     "exportFolderDefault": "エクスポートは既定のダウンロードフォルダーに保存されます。",
     "exportFolderBlocked": "ブラウザはデスクトップ・ドキュメント・ダウンロード・ユーザーフォルダー自体を選べません。サブフォルダーか別のフォルダーを選んでください。",
@@ -291,7 +292,6 @@
     "chapterReorderBtn": "章の並び替え",
     "chaptersDetected": "{count} 章を検出",
     "noChaptersDetected": "章見出しが見つかりません",
-    "chaptersOutOfOrder": "章番号の順不同を検出",
     "garbledDetected": "文字化けを検出しました。ファイルエンコードを切り替えてください",
     "noInlineChapters": "分割が必要な同行の章見出しはありません",
     "processSummary": "処理結果：{beforeLines} 行 → {afterLines} 行 · {beforeChars} 文字 → {afterChars} 文字",

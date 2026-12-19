@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "Format file ekspor",
     "exportFolder": "Folder ekspor",
     "exportFolderDefault": "Hasil ekspor masuk ke folder unduhan bawaan.",
     "exportFolderBlocked": "Browser tidak menerima Desktop, Documents, Downloads, dan folder pengguna itu sendiri — pilih subfolder atau folder lain.",
@@ -291,7 +292,6 @@
     "chapterReorderBtn": "Urutkan Ulang Bab",
     "chaptersDetected": "{count} bab terdeteksi",
     "noChaptersDetected": "Judul bab tidak terdeteksi",
-    "chaptersOutOfOrder": "Urutan bab tampak acak",
     "garbledDetected": "Karakter rusak terdeteksi — coba ganti pengkodean file",
     "noInlineChapters": "Tidak ada judul bab sebaris yang perlu dipisah",
     "processSummary": "Selesai: {beforeLines} → {afterLines} baris · {beforeChars} → {afterChars} karakter",

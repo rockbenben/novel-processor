@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "Dışa aktarma dosya biçimi",
     "exportFolder": "Dışa aktarma klasörü",
     "exportFolderDefault": "Dışa aktarılanlar varsayılan indirilenler klasörüne gider.",
     "exportFolderBlocked": "Tarayıcı, Masaüstü, Belgeler, İndirilenler ve kullanıcı klasörünün kendisini kabul etmez — bir alt klasör ya da başka bir klasör seçin.",
@@ -291,7 +292,6 @@
     "chapterReorderBtn": "Bölümleri Yeniden Sırala",
     "chaptersDetected": "{count} bölüm algılandı",
     "noChaptersDetected": "Bölüm başlığı algılanmadı",
-    "chaptersOutOfOrder": "Bölüm sırası karışık görünüyor",
     "garbledDetected": "Bozuk karakterler algılandı — dosya kodlamasını değiştirmeyi deneyin",
     "noInlineChapters": "Ayrılacak satır içi bölüm başlığı bulunamadı",
     "processSummary": "İşlendi: {beforeLines} → {afterLines} satır · {beforeChars} → {afterChars} karakter",

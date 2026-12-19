@@ -370,11 +370,6 @@ const NovelProcessor = () => {
                       ? t("chaptersDetected", { count: sourceInspection.chapters })
                       : t("noChaptersDetected")}
                   </Tag>
-                  {sourceInspection.outOfOrder && (
-                    <Tag icon={<WarningOutlined aria-hidden />} color="warning" style={{ margin: 0 }}>
-                      {t("chaptersOutOfOrder")}
-                    </Tag>
-                  )}
                   {sourceInspection.hasGarbled && (
                     <Tag icon={<WarningOutlined aria-hidden />} color="warning" style={{ margin: 0 }}>
                       {t("garbledDetected")}

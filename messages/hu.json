@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "Exportfájl formátuma",
     "exportFolder": "Exportálási mappa",
     "exportFolderDefault": "Az exportálások az alapértelmezett letöltési mappába kerülnek.",
     "exportFolderBlocked": "A böngésző nem fogadja el magát az Asztalt, a Dokumentumokat, a Letöltéseket vagy a felhasználói mappát — válassz egy almappát vagy bármilyen más mappát.",
@@ -291,7 +292,6 @@
     "chapterReorderBtn": "Fejezetek átrendezése",
     "chaptersDetected": "{count} fejezet észlelve",
     "noChaptersDetected": "Nem található fejezetcím",
-    "chaptersOutOfOrder": "A fejezetek sorrendje felborult",
     "garbledDetected": "Hibás karakterek észlelhetők — váltson fájlkódolást",
     "noInlineChapters": "Nincs szétválasztható soron belüli fejezetcím",
     "processSummary": "Feldolgozva: {beforeLines} → {afterLines} sor · {beforeChars} → {afterChars} karakter",

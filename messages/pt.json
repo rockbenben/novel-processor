@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "Formato do arquivo de exportação",
     "exportFolder": "Pasta de exportação",
     "exportFolderDefault": "As exportações vão para a pasta de downloads padrão.",
     "exportFolderBlocked": "O navegador não aceita a Área de Trabalho, Documentos, Downloads nem a pasta do usuário em si — escolha uma subpasta ou outra pasta.",
@@ -291,7 +292,6 @@
     "chapterReorderBtn": "Reordenar Capítulos",
     "chaptersDetected": "{count, plural, one {# capítulo} other {# capítulos}} detectados",
     "noChaptersDetected": "Nenhum título de capítulo detectado",
-    "chaptersOutOfOrder": "Capítulos fora de ordem",
     "garbledDetected": "Caracteres ilegíveis detectados — tente trocar a codificação",
     "noInlineChapters": "Nenhum título de capítulo em linha precisou ser separado",
     "processSummary": "Processado: {beforeLines} → {afterLines} linhas · {beforeChars} → {afterChars} caracteres",

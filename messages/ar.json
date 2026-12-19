@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "تنسيق ملف التصدير",
     "exportFolder": "مجلد التصدير",
     "exportFolderDefault": "تُحفظ الملفات المصدَّرة في مجلد التنزيلات الافتراضي.",
     "exportFolderBlocked": "لا يقبل المتصفح «سطح المكتب» و«المستندات» و«التنزيلات» ومجلد المستخدم نفسها — اختر مجلدًا فرعيًا أو أي مجلد آخر.",
@@ -291,7 +292,6 @@
     "chapterReorderBtn": "إعادة ترتيب الفصول",
     "chaptersDetected": "تم اكتشاف {count} فصل",
     "noChaptersDetected": "لم يتم اكتشاف عناوين فصول",
-    "chaptersOutOfOrder": "ترتيب الفصول غير منتظم",
     "garbledDetected": "تم اكتشاف أحرف مشوهة — جرّب تغيير ترميز الملف",
     "noInlineChapters": "لا توجد عناوين فصول مضمنة تحتاج إلى فصل",
     "processSummary": "تمت المعالجة: {beforeLines} ← {afterLines} سطر · {beforeChars} ← {afterChars} حرف",

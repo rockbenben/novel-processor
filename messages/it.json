@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "Formato di esportazione",
     "exportFolder": "Cartella di esportazione",
     "exportFolderDefault": "Le esportazioni finiscono nella cartella dei download predefinita.",
     "exportFolderBlocked": "Il browser non accetta Desktop, Documenti, Download e la cartella utente stessa: scegli una sottocartella o un'altra cartella.",
@@ -291,7 +292,6 @@
     "chapterReorderBtn": "Riordina Capitoli",
     "chaptersDetected": "{count, plural, one {# capitolo} other {# capitoli}} rilevati",
     "noChaptersDetected": "Nessun titolo di capitolo rilevato",
-    "chaptersOutOfOrder": "Capitoli fuori ordine",
     "garbledDetected": "Caratteri illeggibili rilevati — prova a cambiare codifica",
     "noInlineChapters": "Nessun titolo di capitolo in linea da dividere",
     "processSummary": "Elaborato: {beforeLines} → {afterLines} righe · {beforeChars} → {afterChars} caratteri",

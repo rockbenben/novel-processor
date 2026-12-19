@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "Exportformat",
     "exportFolder": "Exportordner",
     "exportFolderDefault": "Exporte landen im Standard-Downloadordner.",
     "exportFolderBlocked": "Der Browser akzeptiert Desktop, Dokumente, Downloads und den Benutzerordner selbst nicht — wähle einen Unterordner oder einen anderen Ordner.",
@@ -291,7 +292,6 @@
     "chapterReorderBtn": "Kapitel neu ordnen",
     "chaptersDetected": "{count, plural, one {# Kapitel} other {# Kapitel}} erkannt",
     "noChaptersDetected": "Keine Kapitelüberschriften erkannt",
-    "chaptersOutOfOrder": "Kapitelreihenfolge wirkt uneinheitlich",
     "garbledDetected": "Fehlerhafte Zeichen erkannt — Dateikodierung wechseln",
     "noInlineChapters": "Keine eingebetteten Kapitelüberschriften zum Trennen gefunden",
     "processSummary": "Verarbeitet: {beforeLines} → {afterLines} Zeilen · {beforeChars} → {afterChars} Zeichen",

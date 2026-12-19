@@ -36,10 +36,23 @@ export const chapterTitleRegex =
 export const CHAPTER_MARKERS = "章节卷集幕回部篇";
 
 // 数字标题正则
-export const numberTitleRegex = /^[ 　\t]{0,4}\d{1,5}([：:,.， 、_—\-]|【.{1,30}】).{0,30}$/;
+export const numberTitleRegex = /^[ 　\t]{0,4}\d{1,5}([：:,.，． 、_—\-]|【.{1,30}】).{0,30}$/;
 
-// 小数或每组三位的千位分组接货币单位时是金额，保留「1. 99元套餐」等编号标题。
-export const pricePrefix = /^(?:\d+[.．]\d+|\d{1,3}(?:[,，]\d{3})+(?:[.．]\d+)?)[ 　\t]*(?:[元圆圓块塊]|美元)/;
+// 数字后的空白也可分隔标题，例如「2．2　元素重组」。分开的货币单位须有词界。
+const decimalPrice = /^\d+[.．]\d+(?:[元圆圓块塊]|美元|\s+(?:[块塊][钱錢]|(?:[元圆圓块塊]|美元)(?=$|[\s\p{P}\p{S}])))/u;
+const groupedPrice = /^\d{1,3}(?:[,，]\d{3})+(?:[.．]\d+)?[ 　\t]*(?:[元圆圓块塊]|美元)/;
+const decimalSentence = /^[\d０-９]+[.．][\d０-９]+\s*[.!?。！？…]+$/;
+const groupedNumber = /^\d{1,3}(?:[,，]\d{3})+(?:[.．]\d+)?\s*[.!?。！？…]*$/;
+const percentagePrefix = /^(?:\d{1,3}(?:[,，]\d{3})+|\d+)(?:[.．]\d+)?\s*[%％‰]/;
+const measurement = /^\d+[.．]\d+\s*(?:公里|千米|厘米|毫米|公斤|千克|毫克|毫升|km|cm|mm|kg|mg|m\/s[²³]?)\s*[.!?。！？…]*$/i;
+const separatedDate = /^\d{4}([./．／\-－])(?:0?[1-9]|1[0-2])\1(?:0?[1-9]|[12]\d|3[01])(?=$|[\s,，。.!?！？]|T(?=\d))/;
+const chineseDate = /^\d{4}\s*年\s*(?:0?[1-9]|1[0-2])\s*月\s*(?:0?[1-9]|[12]\d|3[01])\s*[日号號]/;
+const clockTime = /^(?:[01]?\d|2[0-3])[:：][0-5]\d(?:[:：][0-5]\d)?(?=$|\s*(?:[,，.。!?！？…]|[ap]\.?m\b))/i;
+
+export const isNumericProse = (line: string): boolean =>
+  decimalPrice.test(line) || groupedPrice.test(line) || decimalSentence.test(line) || groupedNumber.test(line) ||
+  percentagePrefix.test(line) || measurement.test(line) ||
+  separatedDate.test(line) || chineseDate.test(line) || clockTime.test(line);
 
 // 标题严格正则：第 X 章
 export const chapterPattern = /^(第?\s{0,4}[\d〇零一二两三四五六七八九十百千万壹贰叁肆伍陆柒捌玖拾佰仟]+?\s{0,4}章)(.*)$/;
@@ -67,8 +80,22 @@ export const isChapterTitleTooLong = (text: string): boolean => {
   return false;
 };
 
-// 显式「第X标记」前缀，捕获标记用于区分「章」与其他（部/节/集/卷/回…）
-const chapterHeadRegex = /^第\s*[〇零一二三四五六七八九十百千万两壹贰叁肆伍陆柒捌玖拾佰仟萬\d]{1,10}\s*([章节卷集幕回部篇])/;
+const chapterHeadRegex = /^(第)?\s*[〇零一二两三四五六七八九十百千万壹贰叁肆伍陆柒捌玖拾佰仟萬\d]{1,10}\s*([章节卷集幕回部篇])/;
+const chapterReference =
+  /^(?:[里中内內]\s*[,，]|[里中内內]?(?:提到|[写寫][到道]|[讲講说說]到)\s*[,，:：]|的(?:正文|[内內]容|[开開][头頭]|末尾|情[节節]))/;
+const countedObjects: Partial<Record<string, RegExp>> = {
+  卷: /^(?:[胶膠][带帶布]|[绷繃][带帶]|[纸紙](?=$|[,，。.!?！？]))/,
+  节: /^(?:[电電]池|[车車][厢廂])/,
+  部: /^(?:手[机機]|[电電][话話梯影]|[电電][视視][剧劇])/,
+};
+
+const isChapterProse = (line: string, head: RegExpMatchArray): boolean => {
+  const [, ordinal, marker] = head;
+  // 有空格或分隔符的「第一卷 胶带」仍可作标题。
+  const suffix = line.slice(head[0].length);
+  return chapterReference.test(suffix) || (!ordinal && (countedObjects[marker]?.test(suffix) ?? false));
+};
+
 const sentenceEndRegex = /[。.]$/;
 // 「句中有逗号」= 除末字符外出现过逗号：真标题里的逗号是并列短语
 // （"混江湖，就是要叫人忌惮！"），正文句的逗号是分句分隔。
@@ -104,12 +131,12 @@ export const detectChapterUnit = (lines: string[], normalizeTitle?: (line: strin
     if (!trimmed.startsWith("第") || isChapterTitleTooLong(trimmed)) continue;
     const t = normalizeTitle ? normalizeTitle(trimmed) : trimmed;
     const head = t.match(chapterHeadRegex);
-    if (!head) continue;
+    if (!head || isChapterProse(t, head)) continue;
     // 句子样的不参与投票（它可能是正文，不是单位）。「章」要参与投票：
     // 竞技文里干净的「第N章」961 条、正文句的「第N节」里不带句号的也有 70 余条，
     // 不把章算进去就会被那 70 条把单位投成「节」，一条正文都判不掉了。
     if (sentenceEndRegex.test(t) && innerCommaRegex.test(t.slice(0, -1))) continue;
-    tally.set(head[1], (tally.get(head[1]) ?? 0) + 1);
+    tally.set(head[2], (tally.get(head[2]) ?? 0) + 1);
   }
   let unit: string | null = null;
   let max = 0;
@@ -130,13 +157,15 @@ export const isChapterTitleLine = (line: string, unit?: string | null): boolean 
   const t = line.trim();
   if (!t) return false;
   if (isChapterTitleTooLong(t)) return false;
-  if (!chapterTitleRegex.test(t) && (!numberTitleRegex.test(t) || pricePrefix.test(t))) return false;
+  if (!chapterTitleRegex.test(t) && (!numberTitleRegex.test(t) || isNumericProse(t))) return false;
   const head = t.match(chapterHeadRegex);
+  if (head && isChapterProse(t, head)) return false;
+  const explicitMarker = head?.[1] ? head[2] : null;
   // 没有「第X章」这类显式前缀、又以句号收尾 —— 是正文句，不是标题（裸栏目名除外）
-  if (!head && sentenceEndRegex.test(t) && !sectionLabelRegex.test(t)) return false;
+  if (!explicitMarker && sentenceEndRegex.test(t) && !sectionLabelRegex.test(t)) return false;
   // 有显式前缀但标记不是「章」(部/节/集/卷/回…) 且 句号收尾 + 内含逗号 ——
   // 「第二部《办公室风情》的票房表现，…更好。」「第1节比赛接近尾声，…」这类
   // 正文句。「第61章 方圆有事想求。」这类章标记的标题不受影响。
-  if (head && head[1] !== "章" && sentenceEndRegex.test(t) && innerCommaRegex.test(t.slice(0, -1)) && head[1] !== unit) return false;
+  if (explicitMarker && explicitMarker !== "章" && sentenceEndRegex.test(t) && innerCommaRegex.test(t.slice(0, -1)) && explicitMarker !== unit) return false;
   return true;
 };

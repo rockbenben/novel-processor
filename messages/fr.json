@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "Format d’exportation",
     "exportFolder": "Dossier d'export",
     "exportFolderDefault": "Les exports vont dans le dossier de téléchargement par défaut.",
     "exportFolderBlocked": "Le navigateur n'autorise pas le choix du Bureau, Documents, Téléchargements et le dossier utilisateur eux-mêmes : choisissez un sous-dossier ou un autre dossier.",
@@ -291,7 +292,6 @@
     "chapterReorderBtn": "Réorganiser les chapitres",
     "chaptersDetected": "{count, plural, one {# chapitre détecté} other {# chapitres détectés}}",
     "noChaptersDetected": "Aucun titre de chapitre détecté",
-    "chaptersOutOfOrder": "Ordre des chapitres incohérent",
     "garbledDetected": "Caractères illisibles détectés — changez l'encodage",
     "noInlineChapters": "Aucun titre de chapitre en ligne à séparer",
     "processSummary": "Traité : {beforeLines} → {afterLines} lignes · {beforeChars} → {afterChars} caractères",

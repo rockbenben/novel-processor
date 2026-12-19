@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "匯出檔案格式",
     "exportFolder": "匯出目錄",
     "exportFolderDefault": "匯出會儲存到預設下載資料夾。",
     "exportFolderBlocked": "瀏覽器不允許選「桌面 / 文件 / 下載 / 使用者資料夾」本身，請選子資料夾或任意其他資料夾。",
@@ -339,7 +340,6 @@
     "chapterReorderBtn": "章節重排",
     "chaptersDetected": "識別到 {count} 章",
     "noChaptersDetected": "未識別到章節標題",
-    "chaptersOutOfOrder": "偵測到章序錯亂",
     "garbledDetected": "含疑似亂碼字元，建議切換檔案編碼",
     "noInlineChapters": "未偵測到需要拆分的同行章節標題",
     "processSummary": "本次處理：{beforeLines} 行 → {afterLines} 行 · {beforeChars} 字 → {afterChars} 字",

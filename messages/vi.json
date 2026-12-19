@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "Định dạng tệp xuất",
     "exportFolder": "Thư mục xuất",
     "exportFolderDefault": "Tệp xuất ra nằm trong thư mục tải xuống mặc định.",
     "exportFolderBlocked": "Trình duyệt không cho chọn chính Desktop, Documents, Downloads và thư mục người dùng — hãy chọn thư mục con hoặc thư mục khác.",
@@ -291,7 +292,6 @@
     "chapterReorderBtn": "Sắp xếp lại chương",
     "chaptersDetected": "Phát hiện {count} chương",
     "noChaptersDetected": "Không phát hiện tiêu đề chương",
-    "chaptersOutOfOrder": "Thứ tự chương bị xáo trộn",
     "garbledDetected": "Phát hiện ký tự lỗi — hãy thử đổi bảng mã tệp",
     "noInlineChapters": "Không có tiêu đề chương cùng dòng cần tách",
     "processSummary": "Đã xử lý: {beforeLines} → {afterLines} dòng · {beforeChars} → {afterChars} ký tự",
