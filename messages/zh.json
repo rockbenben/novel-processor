@@ -295,6 +295,10 @@
     "manageRules": "管理规则"
   },
   "NovelProcessor": {
+    "zipFiles": "打包为 ZIP 下载",
+    "autoZip": "{count} 个文件起自动打包为 ZIP",
+    "retryExport": "重试导出",
+    "saveSeparately": "逐个保存",
     "desktopReading": "想直接读 TXT 小说？试试开源桌面阅读器<link>书斋</link>。",
     "autoEncoding": "自动检测",
     "reloadEditedSource": "重新解码原文件并替换手动编辑的内容？",

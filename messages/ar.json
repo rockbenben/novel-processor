@@ -247,6 +247,10 @@
     "failure": "فشل النسخ، يرجى النسخ يدويًا"
   },
   "NovelProcessor": {
+    "zipFiles": "تنزيل بصيغة ZIP",
+    "autoZip": "تُضغط الملفات تلقائيًا بصيغة ZIP عند تصدير {count} ملفات أو أكثر",
+    "retryExport": "إعادة محاولة التصدير",
+    "saveSeparately": "حفظ كل ملف على حدة",
     "desktopReading": "تريد قراءة روايات TXT مباشرةً؟ جرّب <link>Shuzhai</link>، قارئًا مفتوح المصدر لأجهزة الكمبيوتر.",
     "autoEncoding": "اكتشاف تلقائي",
     "reloadEditedSource": "هل تريد إعادة فك ترميز الملف واستبدال تعديلاتك؟",

@@ -247,6 +247,10 @@
     "failure": "Copia fallita, copia manualmente"
   },
   "NovelProcessor": {
+    "zipFiles": "Scarica in formato ZIP",
+    "autoZip": "ZIP automatico da {count} file in su",
+    "retryExport": "Riprova a esportare",
+    "saveSeparately": "Salva separatamente",
     "desktopReading": "Vuoi leggere direttamente romanzi TXT? Prova <link>Shuzhai</link>, un lettore desktop open source.",
     "autoEncoding": "Rilevamento automatico",
     "reloadEditedSource": "Decodificare di nuovo il file originale e sostituire le modifiche?",

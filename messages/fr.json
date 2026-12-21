@@ -247,6 +247,10 @@
     "failure": "Échec copie, copiez manuellement"
   },
   "NovelProcessor": {
+    "zipFiles": "Télécharger au format ZIP",
+    "autoZip": "ZIP automatique à partir de {count} fichiers",
+    "retryExport": "Réessayer l’export",
+    "saveSeparately": "Enregistrer séparément",
     "desktopReading": "Envie de lire directement des romans TXT ? Essayez <link>Shuzhai</link>, une application de lecture open source pour ordinateur.",
     "autoEncoding": "Détection automatique",
     "reloadEditedSource": "Redécoder le fichier d’origine et remplacer vos modifications ?",

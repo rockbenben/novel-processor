@@ -124,7 +124,13 @@ After processing, the result card appears at the bottom:
 - Auto-copied to clipboard
 - **Copy / Export / Edit in place**: same as the Chinese Converter
 - **Result → Source**: pipe the result back into the input for further processing (rare)
-- With **Auto-Export** enabled, the preview is skipped and the file downloads immediately
+- For a single file, auto-export skips the preview on success. If saving fails, the result stays on screen so you can export it again without rerunning the tool.
+
+### Batch export
+
+Batches save automatically. Only successful, nonempty results count. One file saves directly. Two or three save separately by default, with ZIP available as an option. Four or more are automatically zipped. The export folder only determines where files are saved.
+
+Large batches split into smaller archives, and oversized files save separately. Files with the same name get unique numbers inside the ZIP. If creating or saving the archive fails, choose **Retry export** or **Save separately**. If only some individual files fail to save, **Retry export** saves just those files without processing them again.
 
 ## Tips
 

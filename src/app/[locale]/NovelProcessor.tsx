@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { Alert, Button, ConfigProvider, Input, InputNumber, Typography, Space, Flex, App, Tooltip, Switch, Spin, Row, Col, Collapse, Divider, Progress, Segmented, Select, Card, Tag, theme } from "antd";
+import { Button, ConfigProvider, Input, InputNumber, Typography, Space, Flex, App, Tooltip, Switch, Spin, Row, Col, Collapse, Divider, Progress, Segmented, Select, Card, Tag, theme } from "antd";
 import { ScissorOutlined, OrderedListOutlined, PlayCircleOutlined, ControlOutlined, UndoOutlined, WarningOutlined, FileTextOutlined } from "@ant-design/icons";
 import {
   getFileTypePresetConfig,
@@ -11,7 +11,8 @@ import {
 import { useTextStats } from "@/app/hooks/useTextStats";
 import { useCopyToClipboard } from "@/app/hooks/useCopyToClipboard";
 import { reorderChaptersByTitle, splitInlineChapterTitles, formatNovelText, inspectNovelSource } from "./novelUtils";
-import { processTextFiles, type BatchProgress, type BatchReport } from "@/app/lib/processTextFiles";
+import { TextBatchExport, useBatchReport } from "@/app/components/TextBatchExport";
+import { AUTO_ZIP_COUNT, processTextFiles, type BatchProgress } from "@/app/lib/processTextFiles";
 import useFileUpload from "@/app/hooks/useFileUpload";
 import { useResetOnSourceChange } from "@/app/hooks/useResetOnSourceChange";
 import { useLocalStorage } from "@/app/hooks/useLocalStorage";
@@ -22,6 +23,7 @@ import UploadSourceCard from "@/app/components/UploadSourceCard";
 import { useRevealResult } from "@/app/hooks/useRevealResult";
 import { useTranslations } from "next-intl";
 import { createProtectedConverter, ProtectedRulePanel, effectiveCount, useProtectedRules } from "@/app/components/protectedRuleManager";
+import { useLockExportFolder } from "@/app/components/ExportFolder";
 import { useFileExport } from "@/app/hooks/useFileExport";
 
 const ProtectedRuleDrawer = dynamic(() => import("@/app/components/protectedRuleManager/ProtectedRuleDrawer"), { ssr: false });
@@ -102,7 +104,6 @@ const NovelProcessor = () => {
   const encodingOptions = [{ value: "auto", label: t("autoEncoding") }, ...fileEncodingOptions];
   const editedFile = useRef<File | undefined>(undefined);
   const [result, setResult] = useState("");
-  const [batchReport, setBatchReport] = useState<BatchReport | null>(null);
   const [batchProgress, setBatchProgress] = useState<BatchProgress | null>(null);
   const [runSummary, setRunSummary] = useState<RunSummary | null>(null);
   // 落盘 —— 与 chinese-conversion-directExport 对齐(同一个 tCommon("directExport")
@@ -111,7 +112,11 @@ const NovelProcessor = () => {
   // Processing is async (cold js-opencc load + formatNovelText) and isn't covered by the
   // file-reading Spin — track it so the process button shows progress and blocks re-clicks.
   const [processing, setProcessing] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  useLockExportFolder(processing || exporting);
   const mounted = useRef(true);
+  const { batchReport, setBatchReport, retryExport } = useBatchReport(setProcessing, mounted);
+  const [batchZip, setBatchZip] = useLocalStorage("novel-processor-batchZip", false);
   useEffect(() => {
     mounted.current = true;
     return () => { mounted.current = false; };
@@ -155,7 +160,8 @@ const NovelProcessor = () => {
     !removeDuplicateLines ||
     !mergeDuplicateChapterTitles ||
     singleFileMode ||
-    directExport;
+    directExport ||
+    batchZip;
 
   const advancedActiveCount = [
     enableLineEndNumbers,
@@ -180,6 +186,7 @@ const NovelProcessor = () => {
     setMergeDuplicateChapterTitles(true);
     setSingleFileMode(false);
     setDirectExport(false);
+    setBatchZip(false);
     message.success(t("resetDefaultsDone"));
   };
 
@@ -231,6 +238,8 @@ const NovelProcessor = () => {
       return;
     }
     const report = await processTextFiles({
+      zipPreferred: multipleFiles.length < AUTO_ZIP_COUNT && batchZip,
+      archiveName: "processed.zip",
       fileList, readFile, processText: (input) => processText(input, converter),
       isMounted: () => mounted.current, onProgress: setBatchProgress,
       t: tCommon, processError: t("processFailed"),
@@ -265,11 +274,17 @@ const NovelProcessor = () => {
       if (!mounted.current || output === null) return;
       if (!output) {
         message.info(tCommon("emptyResult"));
-      } else if (directExport) {
-        await exportFile(output, singleFileName);
-      } else {
+        return;
+      }
+      const showResult = () => {
+        if (!mounted.current) return;
         setResult(output);
         setRunSummary(buildRunSummary(sourceText, output));
+      };
+      if (directExport) {
+        await exportFile(output, singleFileName, undefined, undefined, showResult);
+      } else {
+        showResult();
         await copyOutput(output);
       }
     } finally {
@@ -277,6 +292,15 @@ const NovelProcessor = () => {
         setBatchProgress(null);
         setProcessing(false);
       }
+    }
+  };
+
+  const handleExportFile = async () => {
+    setExporting(true);
+    try {
+      await exportFile(result, singleFileName);
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -379,6 +403,13 @@ const NovelProcessor = () => {
               )}
             </UploadSourceCard>
 
+            {multipleFiles.length >= AUTO_ZIP_COUNT ? (
+              <Text type="secondary" className="wrap-anywhere">{t("autoZip", { count: AUTO_ZIP_COUNT })}</Text>
+            ) : multipleFiles.length > 1 && (
+              <ToggleRow label={t("zipFiles")}>
+                <Switch size="small" disabled={processing || isFileProcessing || ruleDrawerOpen} checked={batchZip} onChange={setBatchZip} aria-label={t("zipFiles")} />
+              </ToggleRow>
+            )}
             <Button type="primary" size="large" loading={processing} aria-busy={processing} disabled={isFileProcessing || ruleDrawerOpen || undefined} onClick={handleProcess} block icon={<PlayCircleOutlined aria-hidden />}>
               {tCommon("startProcess")}
             </Button>
@@ -449,14 +480,14 @@ const NovelProcessor = () => {
                       })}
                     </Text>
                   )}
-                  <ConfigProvider componentDisabled={processing}>
+                  <ConfigProvider componentDisabled={processing || exporting}>
                     <ResultCard
                       textDirection="auto"
                       content={result}
                       stats={resultStats}
                       onChange={processing ? undefined : setResult}
                       onCopy={() => void copyOutput(result)}
-                      onExport={() => void exportFile(result, singleFileName)}
+                      onExport={handleExportFile}
                       onMoveToSource={processing ? undefined : handleMoveResultToSource}
                       rows={12}
                     />
@@ -464,16 +495,7 @@ const NovelProcessor = () => {
                 </Flex>
               )}
               {batchReport && (
-                <Alert
-                  showIcon
-                  type={batchReport.exported === batchReport.details.length ? "success" : batchReport.failed === batchReport.details.length ? "error" : "warning"}
-                  title={tCommon("batchResult", { exported: batchReport.exported, total: batchReport.details.length })}
-                  description={
-                    <ul className="max-h-48 list-disc overflow-y-auto ps-5">
-                      {batchReport.details.map((detail, index) => <li key={index}>{detail}</li>)}
-                    </ul>
-                  }
-                />
+                <TextBatchExport tool="NovelProcessor" report={batchReport} disabled={processing || isFileProcessing || ruleDrawerOpen} onRetry={retryExport} />
               )}
             </div>
           </Flex>

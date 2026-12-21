@@ -247,6 +247,10 @@
     "failure": "Sao chép thất bại, vui lòng sao chép thủ công"
   },
   "NovelProcessor": {
+    "zipFiles": "Tải xuống dạng ZIP",
+    "autoZip": "Tự động nén ZIP từ {count} tệp trở lên",
+    "retryExport": "Thử xuất lại",
+    "saveSeparately": "Lưu riêng từng tệp",
     "desktopReading": "Muốn đọc ngay tiểu thuyết TXT? Hãy thử <link>Shuzhai</link>, ứng dụng đọc mã nguồn mở cho máy tính.",
     "autoEncoding": "Tự động phát hiện",
     "reloadEditedSource": "Giải mã lại tệp gốc và thay thế các chỉnh sửa của bạn?",

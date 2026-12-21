@@ -247,6 +247,10 @@
     "failure": "कॉपी करने में विफल, कृपया मैन्युअल रूप से कॉपी करें"
   },
   "NovelProcessor": {
+    "zipFiles": "ZIP के रूप में डाउनलोड करें",
+    "autoZip": "{count} या अधिक फ़ाइलों की ZIP अपने आप बनती है",
+    "retryExport": "निर्यात फिर से आज़माएँ",
+    "saveSeparately": "अलग-अलग सहेजें",
     "desktopReading": "TXT उपन्यास सीधे पढ़ना चाहते हैं? ओपन सोर्स डेस्कटॉप रीडर <link>Shuzhai</link> आज़माएँ।",
     "autoEncoding": "स्वतः पहचानें",
     "reloadEditedSource": "मूल फ़ाइल को फिर से डिकोड करके आपके बदलाव बदल दें?",

@@ -247,6 +247,10 @@
     "failure": "A másolás sikertelen, kérjük másold ki kézzel"
   },
   "NovelProcessor": {
+    "zipFiles": "Letöltés ZIP formátumban",
+    "autoZip": "Automatikus ZIP-csomagolás {count} fájltól",
+    "retryExport": "Exportálás újra",
+    "saveSeparately": "Mentés külön",
     "desktopReading": "Közvetlenül olvasnál TXT-regényeket? Próbáld ki a <link>Shuzhai</link> nyílt forráskódú asztali olvasóalkalmazást.",
     "autoEncoding": "Automatikus felismerés",
     "reloadEditedSource": "Újra dekódolja az eredeti fájlt, és felülírja a módosításait?",

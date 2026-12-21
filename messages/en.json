@@ -247,6 +247,10 @@
     "failure": "Copy failed, please copy manually"
   },
   "NovelProcessor": {
+    "zipFiles": "Download as ZIP",
+    "autoZip": "Automatic ZIP for {count} or more files",
+    "retryExport": "Retry export",
+    "saveSeparately": "Save separately",
     "desktopReading": "Want to read TXT novels directly? Try <link>Shuzhai</link>, an open-source desktop reader.",
     "autoEncoding": "Auto-detect",
     "reloadEditedSource": "Decode the original file again and replace your edits?",

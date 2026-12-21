@@ -247,6 +247,10 @@
     "failure": "Kopyalama başarısız, manuel kopyalayın"
   },
   "NovelProcessor": {
+    "zipFiles": "ZIP olarak indir",
+    "autoZip": "{count} veya daha fazla dosya otomatik olarak ZIP’e alınır",
+    "retryExport": "Dışa aktarmayı yeniden dene",
+    "saveSeparately": "Ayrı ayrı kaydet",
     "desktopReading": "TXT romanlarını doğrudan okumak ister misiniz? Açık kaynaklı masaüstü okuyucusu <link>Shuzhai</link>’yi deneyin.",
     "autoEncoding": "Otomatik algıla",
     "reloadEditedSource": "Özgün dosyanın kodu yeniden çözülsün ve düzenlemeleriniz değiştirilsin mi?",

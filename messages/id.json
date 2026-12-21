@@ -247,6 +247,10 @@
     "failure": "Gagal menyalin, salin secara manual"
   },
   "NovelProcessor": {
+    "zipFiles": "Unduh sebagai ZIP",
+    "autoZip": "Otomatis dikemas dalam ZIP untuk {count} file atau lebih",
+    "retryExport": "Coba ekspor lagi",
+    "saveSeparately": "Simpan terpisah",
     "desktopReading": "Ingin langsung membaca novel TXT? Coba <link>Shuzhai</link>, aplikasi baca desktop sumber terbuka.",
     "autoEncoding": "Deteksi otomatis",
     "reloadEditedSource": "Dekode ulang berkas asli dan ganti hasil edit Anda?",

@@ -295,6 +295,10 @@
     "manageRules": "管理規則"
   },
   "NovelProcessor": {
+    "zipFiles": "打包為 ZIP 下載",
+    "autoZip": "輸出 {count} 個檔案以上時自動打包成 ZIP",
+    "retryExport": "重試匯出",
+    "saveSeparately": "逐一儲存",
     "desktopReading": "想直接讀 TXT 小說？試試開源桌面閱讀器<link>書齋</link>。",
     "autoEncoding": "自動偵測",
     "reloadEditedSource": "重新解碼原始檔案並取代手動編輯的內容？",

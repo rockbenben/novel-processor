@@ -247,6 +247,10 @@
     "failure": "コピーに失敗しました。手動でコピーしてください"
   },
   "NovelProcessor": {
+    "zipFiles": "ZIP でまとめてダウンロード",
+    "autoZip": "{count} ファイル以上は自動で ZIP にまとめます",
+    "retryExport": "エクスポートを再試行",
+    "saveSeparately": "個別に保存",
     "desktopReading": "TXT 小説をそのまま読むなら、オープンソースのデスクトップリーダー<link>書斎（Shuzhai）</link>をお試しください。",
     "autoEncoding": "自動検出",
     "reloadEditedSource": "元のファイルを再デコードして、編集内容を置き換えますか？",

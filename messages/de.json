@@ -247,6 +247,10 @@
     "failure": "Kopieren fehlgeschlagen, bitte manuell kopieren"
   },
   "NovelProcessor": {
+    "zipFiles": "Als ZIP herunterladen",
+    "autoZip": "Ab {count} Dateien automatisch als ZIP",
+    "retryExport": "Export erneut versuchen",
+    "saveSeparately": "Einzeln speichern",
     "desktopReading": "Du möchtest TXT-Romane direkt lesen? Probiere <link>Shuzhai</link> aus, eine Open-Source-Leseapp für den Desktop.",
     "autoEncoding": "Automatisch erkennen",
     "reloadEditedSource": "Datei neu dekodieren und Ihre Änderungen ersetzen?",
