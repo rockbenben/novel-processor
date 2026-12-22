@@ -1,3 +1,4 @@
+import { contentBytes, prepareText } from "@/app/lib/output";
 import type useFileUpload from "@/app/hooks/useFileUpload";
 import { describeExport, downloadFile } from "@/app/utils";
 import { AUTO_ZIP_COUNT, buildBatchZip, exceedsZipPartLimit, reserveZipName, shouldZip, ZIP_MAX_ESTIMATED_BYTES, type ZipEntry } from "./buildBatchZip";
@@ -13,7 +14,7 @@ export type BatchReport = {
   retry?: (separately?: boolean) => Promise<BatchReport | undefined>;
 };
 
-type Output = ZipEntry & { index: number };
+type Output = ZipEntry<string | Blob> & { index: number };
 type Save = { entries: Output[]; archive?: string };
 
 type BatchOptions = Pick<ReturnType<typeof useFileUpload>, "fileList" | "readFile"> & {
@@ -79,7 +80,6 @@ export async function processTextFiles({ fileList, readFile, processText, isMoun
     return result;
   };
 
-  const encoder = new TextEncoder();
   let part: Output[] = [];
   let bytes = 0;
   let outputs = 0;
@@ -124,12 +124,14 @@ export async function processTextFiles({ fileList, readFile, processText, isMoun
       details[index] = file.name + " · " + t("emptyResult");
     } else {
       outputs++;
-      const entry = { index, name: file.name, content: output };
+      const content = await prepareText(output);
+      if (!isMounted()) return;
+      const entry = { index, name: file.name, content };
       if (!zipPreferred && items.length < AUTO_ZIP_COUNT) {
         await save({ entries: [entry] });
         continue;
       }
-      const size = encoder.encode(output).length;
+      const size = contentBytes(content);
       if (exceedsZipPartLimit(part.length, bytes + size, ZIP_MAX_ESTIMATED_BYTES)) await flush();
       if (size > ZIP_MAX_ESTIMATED_BYTES) {
         await save({ entries: [entry] });
