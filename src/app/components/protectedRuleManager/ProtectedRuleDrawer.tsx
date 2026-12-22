@@ -3,7 +3,8 @@
 import React, { useRef } from "react";
 import { Drawer, Tabs, Button, Popconfirm, Typography, Flex, App, Input, Segmented, Tag } from "antd";
 import { PlusOutlined, ClearOutlined, ImportOutlined, ExportOutlined, DeleteOutlined, SearchOutlined } from "@ant-design/icons";
-import { downloadFile, readTextFile, getErrorMessage } from "@/app/utils";
+import { readTextFile } from "@/app/utils/readTextFile";
+import { downloadFile, getErrorMessage } from "@/app/utils";
 import { useTranslations } from "next-intl";
 import { useRuleManager } from "./useRuleManager";
 import { parseProtectedDict } from "js-opencc/core";
