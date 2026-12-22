@@ -1,3 +1,4 @@
+import { textLines } from "@/app/utils/textUtils";
 import { splitTextIntoLines, compressNewlines, isChapterTitleLine, isChapterTitleTooLong, detectChapterUnit, isNumericProse, normalizeNewlines, toHalfWidth, cleanLines, filterLines, splitParagraph, dedupeAdjacentLines, isSeparatorBar, escapeRegExp, pureNumberRegex, novelSectionHeaderRegex, specialLineStartRegex, numberStartRegex, punctuationEndRegex, numberEndRegex, CHAPTER_MARKERS, CHAPTER_TITLE_MAX_LEN } from "@/app/utils";
 
 // 只折叠章节、栏目及广告规则涉及的字形。逐字替换保留匹配下标，裁剪时仍使用原文。
@@ -18,7 +19,7 @@ const matchingVariants: Record<string, string> = {
 const matchingVariantRegex = new RegExp(`[${Object.keys(matchingVariants).join("")}]`, "g");
 const normalizeMatchingText = (text: string) => text.replace(matchingVariantRegex, (char) => matchingVariants[char]);
 const normalizeChapterText = (text: string) => normalizeMatchingText(toHalfWidth(text));
-const detectNovelChapterUnit = (lines: string[]) => detectChapterUnit(lines, normalizeChapterText);
+const detectNovelChapterUnit = (lines: Iterable<string>) => detectChapterUnit(lines, normalizeChapterText);
 
 // 将中文数字转为阿拉伯数字（支持到万级,含大写数字）。
 // 万级与大写(壹贰叁…拾佰仟萬)必须支持:chapterTitleRegex 接受这些字符,
@@ -173,15 +174,14 @@ const sortChaptersInVolume = (chapters: Chapter[]): Chapter[] => {
 };
 
 export const reorderChaptersByTitle = (text: string): { output: string; chapters: number } => {
-  const lines = splitTextIntoLines(text || "");
-  const unit = detectNovelChapterUnit(lines);
+  const unit = detectNovelChapterUnit(textLines(text));
   let volume: Chapter[] = [];
   const volumes = [volume];
   const preface: string[] = [];
   let current: Chapter | null = null;
   let chapters = 0;
 
-  for (const line of lines) {
+  for (const line of textLines(text)) {
     const heading = parseChapterTitle(line, unit);
     if (heading) {
       if (heading.section === "volume" && volume.length) {
@@ -212,30 +212,32 @@ export const reorderChaptersByTitle = (text: string): { output: string; chapters
 
 // 普通空格可能是标题的一部分。只在有明显间隔或标题附注后接完整句子时分行。
 export const splitInlineChapterTitles = (text: string, unit?: string | null): string => {
-  const lines = splitTextIntoLines(text);
-  const chapterUnit = unit === undefined ? detectNovelChapterUnit(lines) : unit;
-  return lines.map((line) => {
-    const trimmed = line.trim();
-    const number = readChapterNumber(normalizeChapterText(trimmed));
-    if (!number) return line;
-    const rest = trimmed.slice(number.end);
-    for (const gap of rest.matchAll(/[ 　]{2,}|\t[ \t　]*|[）)]/g)) {
-      const index = number.end + gap.index;
-      if (index > CHAPTER_TITLE_MAX_LEN * 2) break;
-      const afterParenthesis = /^[）)]/.test(gap[0]);
-      const heading = trimmed.slice(0, index + (afterParenthesis ? 1 : 0)).trimEnd();
-      const body = trimmed.slice(index + gap[0].length).trimStart();
-      if (afterParenthesis && !body.endsWith("。")) continue;
-      if (!body || (!rest.slice(0, gap.index).trim() && !/[。！？.!?]$/.test(body))) continue;
-      if (parseChapterTitle(heading, chapterUnit)) return heading + "\n\n" + body;
-    }
-    // 超过标题长度上限的无空格句子仍可从「第 X 章」后分出。
-    if (number.marker === "章" && trimmed.length > CHAPTER_TITLE_MAX_LEN && /^\p{L}[^\s]*。$/u.test(rest)) {
-      return trimmed.slice(0, number.end) + "\n\n" + rest;
-    }
-    return line;
-  }).join("\n");
+  const chapterUnit = unit === undefined ? detectNovelChapterUnit(textLines(text)) : unit;
+  const lines = Array.from(textLines(text), line => splitChapterLine(line, chapterUnit));
+  return lines.join("\n");
 };
+
+function splitChapterLine(line: string, chapterUnit: string | null) {
+  const trimmed = line.trim();
+  const number = readChapterNumber(normalizeChapterText(trimmed));
+  if (!number) return line;
+  const rest = trimmed.slice(number.end);
+  for (const gap of rest.matchAll(/[ 　]{2,}|\t[ \t　]*|[）)]/g)) {
+    const index = number.end + gap.index;
+    if (index > CHAPTER_TITLE_MAX_LEN * 2) break;
+    const afterParenthesis = /^[）)]/.test(gap[0]);
+    const heading = trimmed.slice(0, index + (afterParenthesis ? 1 : 0)).trimEnd();
+    const body = trimmed.slice(index + gap[0].length).trimStart();
+    if (afterParenthesis && !body.endsWith("。")) continue;
+    if (!body || (!rest.slice(0, gap.index).trim() && !/[。！？.!?]$/.test(body))) continue;
+    if (parseChapterTitle(heading, chapterUnit)) return heading + "\n\n" + body;
+  }
+  // 超过标题长度上限的无空格句子仍可从「第 X 章」后分出。
+  if (number.marker === "章" && trimmed.length > CHAPTER_TITLE_MAX_LEN && /^\p{L}[^\s]*。$/u.test(rest)) {
+    return trimmed.slice(0, number.end) + "\n\n" + rest;
+  }
+  return line;
+}
 
 // 将每行末尾的数字移除（仅当行长度 >= minLen），偏小说处理语境
 export const removeLineEndNumbers = (text: string, minLen = 10): string => {
@@ -370,14 +372,16 @@ export const collapseHtmlLayoutTags = (text: string): string => splitHtmlLayoutS
 // 改一个字（品牌名单顺序、逗号有无）就整片失配，而站点天天改。
 export const stripAdLines = (text: string): string => {
   const out: string[] = [];
-  for (const rawLine of splitTextIntoLines(text)) {
+  let unchanged = !text.includes("\r");
+  for (const rawLine of textLines(text)) {
     const line = rawLine.trim();
     const matchingLine = normalizeMatchingText(line);
-    if (AD_URL_LINE.test(matchingLine)) continue;
+    if (AD_URL_LINE.test(matchingLine)) { unchanged = false; continue; }
     if (!matchingLine || !AD_CUE_UNION.test(matchingLine)) {
       out.push(rawLine);
       continue;
     }
+    unchanged = false;
     // 链接路径中的词和数字不算独立广告线索。等长掩码保留原文的裁切下标。
     const cueLine = matchingLine.replace(AD_URL, (url) => " ".repeat(url.length));
     let cut = -1;
@@ -421,52 +425,36 @@ export const stripAdLines = (text: string): string => {
     // 前缀只是「5:」这种引子，说明整行都是广告 → 删行。
     if (adContentLen(prefix) >= 6 || (AD_PROSE_TAIL.test(prefix) && adContentLen(prefix) >= 1)) out.push(originalPrefix);
   }
-  return out.join("\n");
+  return unchanged ? text : out.join("\n");
 };
 
 // 合并同章重复标题：相邻或只隔一行纯数字页码。
 // 删除多余行，保留较长（更完整）的标题，等长留靠前者。在"去空行后"的序列上判断（忽略空行），贪心吸收链式重复。
 export const collapseDuplicateChapterTitles = (lines: string[]): string[] => {
   const unit = detectNovelChapterUnit(lines);
-  const nonEmpty = lines.map((l, i) => ({ l, i })).filter(({ l }) => l.trim());
-  const titles = nonEmpty.map(({ l }) => parseChapterTitle(l, unit));
-  const drop = new Set<number>();
-  // 将 from..to（含）之间所有原始行索引加入 drop，但跳过 except
-  const dropRange = (from: number, to: number, except: number) => {
-    for (let k = from; k <= to; k++) {
-      if (k !== except) drop.add(k);
-    }
+  const out: string[] = [];
+  const nextNonEmpty = (start: number) => {
+    while (start < lines.length && !lines[start].trim()) start++;
+    return start;
   };
-  let p = 0;
-  while (p < nonEmpty.length) {
-    let keptTitle = titles[p];
-    if (!keptTitle) {
-      p += 1;
-      continue;
-    }
-    let keepIdx = nonEmpty[p].i;
-    let q = p;
-    for (;;) {
-      // 空行已过滤；只有单独的纯数字行可作为重复标题之间的页码处理。
-      let nextPos = q + 1;
-      if (nextPos < nonEmpty.length && pureNumberRegex.test(toHalfWidth(nonEmpty[nextPos].l.trim()))) nextPos++;
-      const nextTitle = titles[nextPos];
-      if (!nextTitle || !isSameChapter(keptTitle, nextTitle)) break;
-      const next = nonEmpty[nextPos];
-      if (nextTitle.text.length > keptTitle.text.length) {
-        // 新标题更长：淘汰旧标题及其到新标题之间的所有行，保留新标题
-        dropRange(keepIdx, next.i, next.i);
-        keepIdx = next.i;
-        keptTitle = nextTitle;
-      } else {
-        // 旧标题更长或等长：淘汰中间行到新标题之间的所有行，保留旧标题
-        dropRange(keepIdx + 1, next.i, keepIdx);
+  for (let i = 0; i < lines.length; i++) {
+    let kept = lines[i];
+    let title = parseChapterTitle(kept, unit);
+    while (title) {
+      let next = nextNonEmpty(i + 1);
+      if (next < lines.length && pureNumberRegex.test(toHalfWidth(lines[next].trim()))) next = nextNonEmpty(next + 1);
+      if (next >= lines.length) break;
+      const candidate = parseChapterTitle(lines[next], unit);
+      if (!candidate || !isSameChapter(title, candidate)) break;
+      if (candidate.text.length > title.text.length) {
+        kept = lines[next];
+        title = candidate;
       }
-      q = nextPos;
+      i = next;
     }
-    p = q + 1;
+    out.push(kept);
   }
-  return lines.filter((_, i) => !drop.has(i));
+  return out;
 };
 
 export interface NovelFormatOptions {
@@ -495,16 +483,35 @@ const normalizeChapterSeparator = (line: string, unit: string | null): string =>
   return line.slice(0, separator) + " " + line.slice(separator + 1);
 };
 
-const prepareSection = async (section: string, opts: NovelFormatOptions, chapterUnit: string | null): Promise<string[]> => {
-  // 先分行，再压缩空格：明显的间隔可能就是标题与正文的边界。
-  const chapterSplit = opts.enableChapterSplit ? splitInlineChapterTitles(section, chapterUnit) : section;
-  let prepared = splitTextIntoLines(chapterSplit)
-    .map((line) => normalizeChapterSeparator(line, chapterUnit))
-    .join("\n")
-    .replace(/([\u4e00-\u9fa5]) {2,}([\u4e00-\u9fa5])/g, (match, g1, g2) => {
-      return CHAPTER_MARKERS.includes(normalizeMatchingText(g1)) ? match : g1 + " " + g2;
-    });
+function* sectionLines(sections: string[]) {
+  for (const section of sections) yield* textLines(section);
+}
 
+// Keep the common path line-oriented. Reassemble only for optional text filters
+// and paragraph splitting, whose ordering must stay unchanged.
+function* prepareLines(section: string, opts: NovelFormatOptions, unit: string | null) {
+  for (const raw of textLines(section)) {
+    const split = opts.enableChapterSplit ? splitChapterLine(raw, unit) : raw;
+    const parts = split === raw ? [raw] : split.split("\n");
+    for (const part of parts) {
+      const line = normalizeChapterSeparator(part, unit);
+      yield line.includes("  ") ? line.replace(/([\u4e00-\u9fa5]) {2,}([\u4e00-\u9fa5])/g, (match, g1, g2) =>
+        CHAPTER_MARKERS.includes(normalizeMatchingText(g1)) ? match : g1 + " " + g2) : line;
+    }
+  }
+}
+
+const prepareSection = async (section: string, opts: NovelFormatOptions, chapterUnit: string | null): Promise<string[]> => {
+  const preparedLines = prepareLines(section, opts, chapterUnit);
+  if (!opts.filterText && !opts.enableLineEndNumbers && !opts.enableParagraphSplit) {
+    const lines: string[] = [];
+    for (const line of preparedLines) {
+      const trimmed = line.trim();
+      if (!opts.smartLineBreak || trimmed) lines.push(opts.enableTrim ? trimmed : line);
+    }
+    return lines;
+  }
+  let prepared = Array.from(preparedLines).join("\n");
   if (opts.filterText) prepared = filterLines(prepared, opts.filterText, { maxLen: opts.maxFilterLineLength });
   if (opts.enableLineEndNumbers) prepared = removeLineEndNumbers(prepared, 10);
   if (opts.enableParagraphSplit) prepared = await splitParagraph(prepared);
@@ -533,7 +540,7 @@ const dedupeAcrossHtmlBreaks = (lines: string[]): string[] => {
 export const formatNovelText = async (text: string, opts: NovelFormatOptions): Promise<string> => {
   const normalized = toHalfWidth(stripNovelArtifacts(normalizeNewlines(text)));
   const cleanedSections = splitHtmlLayoutSections(normalized).map(stripAdLines);
-  const sourceUnit = detectNovelChapterUnit(splitTextIntoLines(cleanedSections.join("\n")));
+  const sourceUnit = detectNovelChapterUnit(sectionLines(cleanedSections));
   const lines: string[] = [];
   let hasHtmlBreak = false;
   for (const section of cleanedSections) {
@@ -587,11 +594,11 @@ export const formatNovelText = async (text: string, opts: NovelFormatOptions): P
     const prevEndsWithPunctuation = punctuationEndRegex.test(previousLine) || numberEndRegex.test(previousLine) || isSeparatorBar(previousLine);
 
     if (isChapterOrNumber) {
-      result.push("\n\n" + currentLine + (opts.enableIndent ? "\n\n　　" : "\n\n"));
+      result.push("\n\n", currentLine, opts.enableIndent ? "\n\n　　" : "\n\n");
     } else if (isSpecialStart) {
-      result.push("\n\n" + currentLine);
+      result.push("\n\n", currentLine);
     } else if (atHtmlBreak || startsWithSpecialChar || prevEndsWithPunctuation) {
-      result.push(opts.enableIndent ? "\n\n　　" + currentLine : "\n\n" + currentLine);
+      result.push(opts.enableIndent ? "\n\n　　" : "\n\n", currentLine);
     } else {
       result.push(currentLine);
     }
@@ -610,11 +617,10 @@ export interface NovelSourceInspection {
 
 export const inspectNovelSource = (text: string): NovelSourceInspection => {
   const hasGarbled = text.includes("\uFFFD");
-  const lines = splitTextIntoLines(text);
-  const unit = detectNovelChapterUnit(lines);
+  const unit = detectNovelChapterUnit(textLines(text));
   let chapters = 0;
 
-  for (const line of lines) {
+  for (const line of textLines(text)) {
     if (parseChapterTitle(line, unit)) chapters++;
   }
 

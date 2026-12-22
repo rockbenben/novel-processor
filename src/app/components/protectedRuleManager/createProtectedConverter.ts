@@ -7,3 +7,8 @@ export async function createProtectedConverter(options: ConverterOptions, rules:
   // An empty dictionary disables protection without triggering the Node dictionary loader.
   return createConverter(options, dictionary);
 }
+
+export interface Conversion {
+  options: Parameters<typeof createProtectedConverter>[0];
+  rules: Parameters<typeof createProtectedConverter>[1];
+}

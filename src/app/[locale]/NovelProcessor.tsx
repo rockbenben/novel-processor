@@ -1,16 +1,20 @@
 "use client";
 
+import { useComputation, useTaskRunner } from "@/app/hooks/useComputation";
+import { run } from "./task";
+
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { Button, ConfigProvider, Input, InputNumber, Typography, Space, Flex, App, Tooltip, Switch, Spin, Row, Col, Collapse, Divider, Progress, Segmented, Select, Card, Tag, theme } from "antd";
+import { Button, ConfigProvider, Input, InputNumber, Typography, Space, Flex, App, Tooltip, Switch, Row, Col, Collapse, Divider, Progress, Segmented, Select, Card, Tag, theme } from "antd";
 import { ScissorOutlined, OrderedListOutlined, PlayCircleOutlined, ControlOutlined, UndoOutlined, WarningOutlined, FileTextOutlined } from "@ant-design/icons";
 import {
   getFileTypePresetConfig,
-  splitTextIntoLines,
 } from "@/app/utils";
 import { useTextStats } from "@/app/hooks/useTextStats";
 import { useCopyToClipboard } from "@/app/hooks/useCopyToClipboard";
-import { reorderChaptersByTitle, splitInlineChapterTitles, formatNovelText, inspectNovelSource } from "./novelUtils";
+import { chapters, run as format, type RunSummary } from "./formatTask";
+import { shouldComputeInWorker } from "@/app/lib/largeTextPolicy";
+import type { Conversion } from "@/app/components/protectedRuleManager/createProtectedConverter";
 import { TextBatchExport, useBatchReport } from "@/app/components/TextBatchExport";
 import { AUTO_ZIP_COUNT, processTextFiles, type BatchProgress } from "@/app/lib/processTextFiles";
 import useFileUpload from "@/app/hooks/useFileUpload";
@@ -41,15 +45,7 @@ const fileEncodingOptions = [
   { value: "euc-kr", label: "EUC-KR" },
 ];
 
-type RunSummary = { beforeLines: number; afterLines: number; beforeChars: number; afterChars: number };
 type TextConverter = (input: string) => string;
-
-const buildRunSummary = (before: string, after: string): RunSummary => ({
-  beforeLines: before ? splitTextIntoLines(before).length : 0,
-  afterLines: after ? splitTextIntoLines(after).length : 0,
-  beforeChars: before.length,
-  afterChars: after.length,
-});
 
 const NovelProcessor = () => {
   const { message, modal } = App.useApp();
@@ -110,7 +106,7 @@ const NovelProcessor = () => {
   // 标签、同一个 Switch,此前一个记得住一个记不住)。
   const [directExport, setDirectExport] = useLocalStorage("novel-processor-directExport", false);
   // Processing is async (cold js-opencc load + formatNovelText) and isn't covered by the
-  // file-reading Spin — track it so the process button shows progress and blocks re-clicks.
+  // file-reading state — track it so the process button shows progress and blocks re-clicks.
   const [processing, setProcessing] = useState(false);
   const [exporting, setExporting] = useState(false);
   useLockExportFolder(processing || exporting);
@@ -141,10 +137,8 @@ const NovelProcessor = () => {
   const singleFileName = multipleFiles[0]?.name || "novel.txt";
   const hasSingleSource = uploadMode === "single" && Boolean(sourceText.trim());
   const chapterActionsDisabled = processing || isFileProcessing || !hasSingleSource;
-  const sourceInspection = useMemo(
-    () => (hasSingleSource ? inspectNovelSource(sourceText) : null),
-    [hasSingleSource, sourceText],
-  );
+  const inspectionInput = useMemo(() => ({ source: hasSingleSource ? sourceText : "" }), [hasSingleSource, sourceText]);
+  const { data: sourceInspection, notice } = useComputation("novel", run, inspectionInput);
 
   const hasCustomSettings =
     filterText !== "" ||
@@ -199,19 +193,17 @@ const NovelProcessor = () => {
     }
   };
 
-  const loadConverter = async (): Promise<TextConverter | undefined> => {
-    if (conversionMode !== "t2s" && conversionMode !== "s2t") return undefined;
-    const rules = enableProtectedRules ? (conversionMode === "s2t" ? s2tRules : t2sRules) : [];
-    return conversionMode === "t2s"
-      ? createProtectedConverter({ from: "tw", to: "cn" }, rules)
-      : createProtectedConverter({ from: "cn", to: "tw" }, rules);
-  };
+  const runner = useTaskRunner();
+  useEffect(() => () => runner.dispose(), [runner, sourceText]);
+  const conversion: Conversion | undefined = conversionMode === "s2t" || conversionMode === "t2s" ? {
+    options: conversionMode === "t2s" ? { from: "tw", to: "cn" } : { from: "cn", to: "tw" },
+    rules: enableProtectedRules ? (conversionMode === "s2t" ? s2tRules : t2sRules) : [],
+  } : undefined;
 
-  const processText = async (input: string, converter: TextConverter | undefined): Promise<string | null> => {
-    if (!input.trim()) return "";
+  const processText = async (input: string, converter: TextConverter | undefined) => {
     if (!mounted.current) return null;
     try {
-      return await formatNovelText(converter ? converter(input) : input, {
+      const options = {
         enableChapterSplit,
         filterText,
         maxFilterLineLength,
@@ -223,7 +215,9 @@ const NovelProcessor = () => {
         removeDuplicateLines,
         enableIndent,
         specialStart,
-      });
+      };
+      const request = { source: input, action: "format" as const, conversion, options };
+      return shouldComputeInWorker(input) ? await runner.run("novelFormat", request) : await format(request, converter);
     } catch (error) {
       console.error("小说处理失败:", error);
       const detail = error instanceof Error ? error.message : String(error);
@@ -240,7 +234,7 @@ const NovelProcessor = () => {
     const report = await processTextFiles({
       zipPreferred: multipleFiles.length < AUTO_ZIP_COUNT && batchZip,
       archiveName: "processed.zip",
-      fileList, readFile, processText: (input) => processText(input, converter),
+      fileList, readFile, processText: async (input) => input.trim() ? (await processText(input, converter))?.output ?? null : "",
       isMounted: () => mounted.current, onProgress: setBatchProgress,
       t: tCommon, processError: t("processFailed"),
     });
@@ -258,7 +252,9 @@ const NovelProcessor = () => {
     try {
       let converter: TextConverter | undefined;
       try {
-        converter = await loadConverter();
+        if (conversion && (uploadMode === "multiple" || !shouldComputeInWorker(sourceText))) {
+          converter = await createProtectedConverter(conversion.options, conversion.rules);
+        }
       } catch (error) {
         console.error("小说处理:转换器加载失败", error);
         // 保留内存中的稿件，让用户再次点击「开始处理」或保存后手动刷新。
@@ -270,8 +266,9 @@ const NovelProcessor = () => {
         await handleMultipleProcess(converter);
         return;
       }
-      const output = await processText(sourceText, converter);
-      if (!mounted.current || output === null) return;
+      const processed = await processText(sourceText, converter);
+      if (!mounted.current || !processed) return;
+      const { output, summary } = processed;
       if (!output) {
         message.info(tCommon("emptyResult"));
         return;
@@ -279,7 +276,7 @@ const NovelProcessor = () => {
       const showResult = () => {
         if (!mounted.current) return;
         setResult(output);
-        setRunSummary(buildRunSummary(sourceText, output));
+        setRunSummary(summary);
       };
       if (directExport) {
         await exportFile(output, singleFileName, undefined, undefined, showResult);
@@ -304,29 +301,27 @@ const NovelProcessor = () => {
     }
   };
 
-  const handleSplitChapters = () => {
-    const processed = splitInlineChapterTitles(sourceText);
-    if (processed === sourceText) {
-      message.info(t("noInlineChapters"));
-      return;
+  const processChapters = async (action: "split" | "reorder") => {
+    if (chapterActionsDisabled) return;
+    setProcessing(true);
+    try {
+      const result = shouldComputeInWorker(sourceText)
+        ? await runner.run("novelFormat", { source: sourceText, action })
+        : chapters(sourceText, action);
+      if (!mounted.current) return;
+      if (!result.summary) {
+        message.info(t(action === "split" ? "noInlineChapters" : "infoNoChapters"));
+        return;
+      }
+      clearOutcome();
+      setResult(result.output);
+      setRunSummary(result.summary);
+      message.success(action === "split" ? t("chapterSplitDone") : t("reorderComplete", { chapters: result.chapters }));
+    } catch {
+      if (mounted.current) message.error(t("processFailed"));
+    } finally {
+      if (mounted.current) setProcessing(false);
     }
-    clearOutcome();
-    setResult(processed);
-    setRunSummary(buildRunSummary(sourceText, processed));
-    message.success(t("chapterSplitDone"));
-  };
-
-  // 依据章节名重排
-  const handleReorderChapters = () => {
-    const { output, chapters } = reorderChaptersByTitle(sourceText);
-    if (!chapters) {
-      message.info(t("infoNoChapters"));
-      return;
-    }
-    clearOutcome();
-    setResult(output);
-    setRunSummary(buildRunSummary(sourceText, output));
-    message.success(t("reorderComplete", { chapters }));
   };
 
   const handleMoveResultToSource = () => {
@@ -337,7 +332,7 @@ const NovelProcessor = () => {
   };
 
   return (
-    <Spin spinning={isFileProcessing} description={tCommon("pleaseWait")} size="large">
+    <div aria-busy={isFileProcessing || undefined}>
       <Row gutter={[16, 16]}>
         {/* Left Column: Input and Main Actions */}
         <Col xs={24} lg={14}>
@@ -354,7 +349,7 @@ const NovelProcessor = () => {
               fileTypes={uploadFileTypes}
               multiFile
               textDirection="auto"
-              locked={processing || isFileProcessing}
+              locked={processing}
               onClear={resetSourceOutcome}
               onSourceChange={resetSourceOutcome}
               itemRender={(originNode, file) => {
@@ -384,6 +379,7 @@ const NovelProcessor = () => {
                   </Flex>
                 );
               }}>
+              {notice}
               {sourceInspection && (
                 <Flex wrap align="center" gap={6} style={{ marginTop: 8 }}>
                   <Tag
@@ -413,7 +409,8 @@ const NovelProcessor = () => {
             <Button type="primary" size="large" loading={processing} aria-busy={processing} disabled={isFileProcessing || ruleDrawerOpen || undefined} onClick={handleProcess} block icon={<PlayCircleOutlined aria-hidden />}>
               {tCommon("startProcess")}
             </Button>
-            <Flex gap="small">
+            {/* Unmount open tooltips on clear so their window listeners release the previous book. */}
+            <Flex gap="small" key={hasSingleSource ? "book" : "empty"}>
               <Tooltip title={t(uploadMode === "multiple" ? "chapterSingleFileOnly" : "tooltipChapterSplitOnly")}>
                 <span className="min-w-0 flex-1">
                   <Button
@@ -421,7 +418,7 @@ const NovelProcessor = () => {
                     className="h-auto! min-h-8 whitespace-normal! wrap-anywhere"
                     variant="outlined"
                     disabled={chapterActionsDisabled}
-                    onClick={handleSplitChapters}
+                    onClick={() => processChapters("split")}
                     icon={<ScissorOutlined aria-hidden />}>
                     {t("chapterSplitBtn")}
                   </Button>
@@ -435,7 +432,7 @@ const NovelProcessor = () => {
                     variant="outlined"
                     disabled={chapterActionsDisabled}
                     icon={<OrderedListOutlined aria-hidden />}
-                    onClick={handleReorderChapters}>
+                    onClick={() => processChapters("reorder")}>
                     {t("chapterReorderBtn")}
                   </Button>
                 </span>
@@ -687,7 +684,7 @@ const NovelProcessor = () => {
         </Col>
       </Row>
       <ProtectedRuleDrawer open={ruleDrawerOpen} onClose={() => setRuleDrawerOpen(false)} s2tRules={s2tRules} setS2tRules={setS2tRules} t2sRules={t2sRules} setT2sRules={setT2sRules} />
-    </Spin>
+    </div>
   );
 };
 

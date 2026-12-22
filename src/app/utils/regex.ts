@@ -123,7 +123,7 @@ const sectionLabelRegex = /^(?:序章|楔子|正文|终章|末章|后记|後记|
  * ⚠ 数单位时必须把句子样命中排除在外：一本 12 章的竞技文里 22 行比赛进程，
  * 一起数的话「节」以 22 > 12 把自己投成单位，一条都判不掉——正文比目录多正是这类书的样子。
  */
-export const detectChapterUnit = (lines: string[], normalizeTitle?: (line: string) => string): string | null => {
+export const detectChapterUnit = (lines: Iterable<string>, normalizeTitle?: (line: string) => string): string | null => {
   const tally = new Map<string, number>();
   for (const raw of lines) {
     const trimmed = raw.trim();

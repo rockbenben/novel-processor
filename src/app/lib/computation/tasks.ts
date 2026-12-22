@@ -1,6 +1,8 @@
 // Keep each tool in its own lazy chunk. The main bundle only imports the types here.
 export const loaders = {
   readFile: () => import("./readFileTask"),
+  novelFormat: () => import("../../[locale]/formatTask"),
+  novel: () => import("../../[locale]/task"),
 };
 
 export type TaskName = keyof typeof loaders;
