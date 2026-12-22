@@ -1,12 +1,10 @@
 "use client";
 
 import "./resultCard.css";
-import { Button, Space, Input, Tooltip, Card } from "antd";
+import { Button, Space, Tooltip, Card } from "antd";
 import { CopyOutlined, DownloadOutlined, SwapOutlined, ClearOutlined } from "@ant-design/icons";
 import { useTranslations } from "next-intl";
-import StatsFooter from "@/app/components/StatsFooter";
-
-const { TextArea } = Input;
+import PreviewTextArea from "./PreviewTextArea";
 
 /** Subset of useTextStats return value that ResultCard consumes. */
 interface TextStats {
@@ -99,10 +97,6 @@ const ResultCard = ({
 
   const displayTitle = title || t("result");
 
-  const displayContent = stats?.isTooLong ? stats.displayText : content;
-  const effectiveOnChange = stats && !stats.isEditable ? undefined : onChange;
-  const forcedReadOnly = Boolean(onChange && stats?.isTooLong);
-
   return (
     <Card
       title={
@@ -143,16 +137,16 @@ const ResultCard = ({
           )}
         </Space>
       }>
-      <TextArea
+      <PreviewTextArea
         variant="borderless"
-        value={displayContent}
-        onChange={effectiveOnChange ? (e) => effectiveOnChange(e.target.value) : undefined}
+        value={content}
+        onEdit={onChange}
+        stats={stats}
+        showStats={showStats}
         dir={textDirection}
         rows={rows}
-        readOnly={!effectiveOnChange}
         aria-label={typeof displayTitle === "string" ? displayTitle : t("result")}
       />
-      {showStats && stats && <StatsFooter charCount={stats.charCount} lineCount={stats.lineCount} isReadOnly={forcedReadOnly} />}
     </Card>
   );
 };
