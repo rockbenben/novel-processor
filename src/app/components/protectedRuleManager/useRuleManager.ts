@@ -114,9 +114,9 @@ export function useRuleManager(
     }
 
     if (sortMode === "from-asc") {
-      filtered = [...filtered].sort((a, b) => a.from.localeCompare(b.from));
+      filtered.sort((a, b) => a.from.localeCompare(b.from));
     } else if (sortMode === "recent") {
-      filtered = [...filtered].sort((a, b) => b.__originalIdx - a.__originalIdx);
+      filtered.sort((a, b) => b.__originalIdx - a.__originalIdx);
     }
     return filtered;
   }, [currentRules, issues, issueFilter, searchText, sortMode]);
