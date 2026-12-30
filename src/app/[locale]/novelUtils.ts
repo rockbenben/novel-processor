@@ -468,6 +468,7 @@ export interface NovelFormatOptions {
   mergeDuplicateChapterTitles: boolean;
   removeDuplicateLines: boolean;
   enableIndent: boolean;
+  removeSeparators?: boolean;
   specialStart: string;
 }
 
@@ -522,14 +523,57 @@ const prepareSection = async (section: string, opts: NovelFormatOptions, chapter
 };
 
 // 实际文本行由 splitTextIntoLines 产生，不能含有换行。仅在行级拆分后插入这个段落断点。
-const htmlParagraphBreak = "\n";
+const paragraphBreak = "\n";
 
-const dedupeAcrossHtmlBreaks = (lines: string[]): string[] => {
-  // 保持智能换行原有的「跨空行去重」，同时把 HTML 断点留在原位置。
-  const deduped = dedupeAdjacentLines(lines.filter((line) => line !== htmlParagraphBreak));
+// A spaced ornament such as "* * *" is also a scene boundary. Keep its
+// original glyphs and spacing, and never treat sentence punctuation or emoji as a divider.
+const isNovelDivider = (line: string): boolean => {
+  const compact = line.replace(/\s+/g, "");
+  // Unrelated punctuation combinations (e.g. ^_^ or @#$) may be content.
+  // Accept repeated ornaments and ordinary mixed horizontal-rule glyphs.
+  return isSeparatorBar(compact) &&
+    (/^(.)\1{2,}$/u.test(compact) ||
+      /^(\p{So})(\p{So})\1(?:\2\1)*\2?$/u.test(compact) ||
+      /^([-─━═—=])\1+(?!\1)[\p{So}※]\1{2,}$/u.test(compact) ||
+      /^[-=*#_~—─━═·•‧⋯✦✧❋❉◆◇]+$/u.test(compact));
+};
+const endMarker = /^(?:the\s+end|全文完|全[书書]完|完[结結]?|正文完|完本|완결|본문\s*끝|끝|おわり|終わり|fin|ende|конец)[.!。！]?$/iu;
+const isEndMarker = (line: string, previous: string, following: string): boolean => {
+  const text = line.trim();
+  const inner = text.match(/^(?:\((.+)\)|（(.+)）|\[(.+)\]|【(.+)】)$/u);
+  const candidate = inner?.slice(1).find(Boolean) ?? text;
+  if (!endMarker.test(candidate)) return false;
+  // A hard wrap may occur inside prose ("The end\nof the road", "吃\n完\n饭").
+  if (/^the\s+end$/i.test(candidate) && /^\p{Ll}/u.test(following)) return false;
+  if (/^(?:完|끝|fin|ende|конец|おわり)$/iu.test(candidate) && !inner &&
+      previous && following && !punctuationEndRegex.test(previous) && !/[.!?]$/.test(previous)) return false;
+  return true;
+};
+
+// Keep the common Chinese-conversion regex unchanged. ASCII punctuation is
+// meaningful for mixed-language novels, but not a period in a title or abbreviation.
+const abbreviationEnd = /(?:\b(?:mr|mrs|ms|dr|prof|sr|jr|st|vs|etc)\.|\b[A-Z]\.)$/i;
+const endsNovelSentence = (previous: string): boolean =>
+  punctuationEndRegex.test(previous) ||
+  (/[.!?](?:["'”’»\)\]]*)$/u.test(previous) &&
+    !abbreviationEnd.test(previous));
+
+// Word spacing differs by writing system, not by the interface language.
+// Han, kana and other non-space-delimited scripts concatenate; Latin, Hangul,
+// Cyrillic etc. keep a space when two words meet across a hard line break.
+const unspacedScript = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+const needsWordSpace = (previous: string, current: string): boolean => {
+  const left = previous.match(/([\p{L}\p{N}\p{M}])[.,;:!?'"’”»\)\]]*$/u)?.[1];
+  const right = current.match(/^[\p{L}\p{N}\p{M}]/u)?.[0];
+  return !!left && !!right && !unspacedScript.test(left) && !unspacedScript.test(right);
+};
+
+const dedupeAcrossParagraphBreaks = (lines: string[]): string[] => {
+  // Preserve existing adjacent-line deduplication across empty lines while keeping HTML boundaries.
+  const deduped = dedupeAdjacentLines(lines.filter((line) => line !== paragraphBreak));
   let next = 0;
   return lines.filter((line) => {
-    if (line === htmlParagraphBreak) return true;
+    if (line === paragraphBreak) return true;
     if (line !== deduped[next]) return false;
     next++;
     return true;
@@ -542,34 +586,34 @@ export const formatNovelText = async (text: string, opts: NovelFormatOptions): P
   const cleanedSections = splitHtmlLayoutSections(normalized).map(stripAdLines);
   const sourceUnit = detectNovelChapterUnit(sectionLines(cleanedSections));
   const lines: string[] = [];
-  let hasHtmlBreak = false;
   for (const section of cleanedSections) {
     if (!section.trim()) continue;
     const prepared = await prepareSection(section, opts, sourceUnit);
     if (!prepared.length) continue;
     if (lines.length) {
-      lines.push(htmlParagraphBreak);
-      hasHtmlBreak = true;
+      lines.push(paragraphBreak);
     }
     for (const line of prepared) lines.push(line);
   }
   const merged = opts.mergeDuplicateChapterTitles ? collapseDuplicateChapterTitles(lines) : lines;
   const processedLines = opts.removeDuplicateLines
-    ? (opts.smartLineBreak && hasHtmlBreak ? dedupeAcrossHtmlBreaks(merged) : dedupeAdjacentLines(merged))
+    ? (opts.smartLineBreak && merged.includes(paragraphBreak) ? dedupeAcrossParagraphBreaks(merged) : dedupeAdjacentLines(merged))
     : merged;
   if (!opts.smartLineBreak) {
-    const kept = processedLines.filter((line) => !isSeparatorBar(line));
+    const kept = processedLines.filter((line) => line !== paragraphBreak && (!opts.removeSeparators || !isNovelDivider(line)));
     return compressNewlines(kept.join("\n"), 1).trim();
   }
 
   const chapterUnit = detectNovelChapterUnit(processedLines);
   const result: string[] = [];
   const specialStartRegex = opts.specialStart ? new RegExp(`^${escapeRegExp(opts.specialStart)}`) : null;
-  let atHtmlBreak = false;
+  let atParagraphBreak = false;
+  let previousWasHeading = false;
+  let previousWasEnding = false;
   for (let i = 0; i < processedLines.length; i++) {
     const currentLine = processedLines[i];
-    if (currentLine === htmlParagraphBreak) {
-      atHtmlBreak = true;
+    if (currentLine === paragraphBreak) {
+      atParagraphBreak = true;
       continue;
     }
     // 分卷阅读 导航标记(网文抓取常见)是噪声,剥离。但要像下方 isSeparatorBar 一样
@@ -578,31 +622,45 @@ export const formatNovelText = async (text: string, opts: NovelFormatOptions): P
     const sectionStart = normalizeMatchingText(currentLine.slice(0, 5));
     if (sectionStart.startsWith("分卷阅读") && currentLine.length <= 10) {
       result.push("\n\n");
+      atParagraphBreak = true;
       continue;
     }
 
-    // 分隔横幅（≥5 同符号）→ 段落断点：丢符号、保证上下不合并
-    if (isSeparatorBar(currentLine)) {
+    // Scene dividers are content, not ads. Always preserve their boundary;
+    // discard the ornament only when the user explicitly requests it.
+    if (isNovelDivider(currentLine)) {
       result.push("\n\n");
+      if (!opts.removeSeparators) result.push(currentLine, "\n\n");
+      atParagraphBreak = true;
       continue;
     }
 
-    const previousLine = i > 0 ? processedLines[i - 1].trim() : "";
-    const isChapterOrNumber = parseChapterTitle(currentLine, chapterUnit) || pureNumberRegex.test(currentLine);
+    const previousRaw = i > 0 ? processedLines[i - 1] : "";
+    const previousLine = previousRaw.trim();
+    const currentTrimmed = currentLine.trim();
+    const isEnding = isEndMarker(currentLine, previousLine, (processedLines[i + 1] ?? "").trim());
+    const adjacentNumbers = numberEndRegex.test(previousLine) && numberStartRegex.test(currentTrimmed);
+    const wordSpace = !adjacentNumbers && needsWordSpace(previousLine, currentTrimmed);
+    const isChapterOrNumber = parseChapterTitle(currentLine, chapterUnit) || /^(?:day\s+)?\d+$/i.test(currentTrimmed);
     const isSpecialStart = novelSectionHeaderRegex.test(sectionStart) || specialStartRegex?.test(currentLine.trim()) || (opts.specialStart && previousLine.startsWith(opts.specialStart));
-    const startsWithSpecialChar = specialLineStartRegex.test(currentLine) || numberStartRegex.test(currentLine);
-    const prevEndsWithPunctuation = punctuationEndRegex.test(previousLine) || numberEndRegex.test(previousLine) || isSeparatorBar(previousLine);
+    const startsWithSpecialChar = specialLineStartRegex.test(currentLine) ||
+      (!wordSpace && numberStartRegex.test(currentTrimmed)) || /^\d+(?:[)）、]|\.\s)/.test(currentTrimmed);
+    const prevEndsWithPunctuation = endsNovelSentence(previousLine) || previousWasEnding ||
+      (!wordSpace && numberEndRegex.test(previousLine));
 
     if (isChapterOrNumber) {
       result.push("\n\n", currentLine, opts.enableIndent ? "\n\n　　" : "\n\n");
-    } else if (isSpecialStart) {
+    } else if (isSpecialStart || isEnding) {
       result.push("\n\n", currentLine);
-    } else if (atHtmlBreak || startsWithSpecialChar || prevEndsWithPunctuation) {
+    } else if (atParagraphBreak || startsWithSpecialChar || prevEndsWithPunctuation) {
       result.push(opts.enableIndent ? "\n\n　　" : "\n\n", currentLine);
     } else {
+      if (!previousWasHeading && wordSpace && !/\s$/.test(previousRaw) && !/^\s/.test(currentLine)) result.push(" ");
       result.push(currentLine);
     }
-    atHtmlBreak = false;
+    previousWasHeading = !!isChapterOrNumber;
+    previousWasEnding = isEnding;
+    atParagraphBreak = false;
   }
 
   // 合并章节标题、HTML 断点及段首缩进相邻时产生的重复换行。

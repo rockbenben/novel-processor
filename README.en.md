@@ -32,7 +32,7 @@ Typical pain points with downloaded novels:
 
 ## Key features
 
-- 📝 **Smart Line Break**: detect paragraph boundaries via Chinese punctuation, pure-numeric lines, and special starters; re-merge / re-split.
+- 📝 **Smart Line Break**: clear source blank lines, then detect paragraphs using sentence punctuation, chapters, ending markers, and special starters. Rejoin hard-wrapped text with appropriate word spacing (e.g. English and Korean; no added spaces between Chinese or Japanese characters).
 - 🏷️ **Chapter Formatting**: recognize "第 X 章" / "Chapter N" patterns and normalize; supports chapter split and reorder by extracted index.
 - 🎨 **Typesetting**: paragraph indent, long-paragraph splitting, full-width → half-width, whitespace trim, adjacent-duplicate removal.
 - 🧹 **Content cleaning**: custom keyword filtering, line-end digit stripping, body-paragraph protection threshold, auto-removal of downloader watermarks / split-volume markers.
@@ -69,9 +69,10 @@ When done, the result is auto-copied to clipboard and shown in the result card.
 
 ### 1. Typesetting (expanded by default)
 
-- **Smart Line Break** (on): re-merge wrap-broken lines based on Chinese punctuation
-  - Sub-toggle **Paragraph Indent** (visible only when Smart Line Break is on, default on): add `\t` to each paragraph head
-- **Paragraph Split** (off): break long paragraphs into shorter ones via sentence detection (the browser's built-in Intl.Segmenter + Chinese punctuation)
+- **Smart Line Break** (on): remove source blank lines and reflow hard-wrapped text while respecting chapter headings, ending markers, scene dividers, and HTML block boundaries.
+  - Sub-toggle **Paragraph Indent** (visible only when Smart Line Break is on, default on): indent with two full-width spaces.
+- **Remove separators** (off): keep scene dividers such as `***`, `* * *`, and horizontal rules by default. If enabled, only decorative symbols are removed; surrounding paragraphs remain separate.
+- **Paragraph Split** (off): split long paragraphs using Chinese punctuation and sentence rules.
 
 ### 2. Chapter handling (expanded by default)
 
@@ -108,14 +109,14 @@ The dictionary is shared with the [Chinese Converter](https://github.com/rockben
 Clicking **Start Process** runs the complete pipeline in this order (unchecked steps are skipped):
 
 1. **Trad/Simp conversion** (if enabled): applies the appropriate protected rules
-2. **Normalize newlines + strip novel artifacts**: unify `\r\n` → `\n`, remove common downloader watermarks / `分卷阅读` markers / horizontal-rule lines
-3. **Full-width → half-width**: normalize Latin letters, digits, and punctuation
+2. **Normalize newlines + strip novel artifacts**: unify `\r\n` → `\n`, remove common downloader watermarks; smart line breaks also remove `分卷阅读` navigation markers
+3. **Full-width → half-width**: normalize full-width Latin letters and digits
 4. **Chapter mark formatting**: replace colons in `第 X 章：` with spaces, compress redundant spaces around chapter markers
 5. **Chapter split** (if enabled): break inline-written chapter titles
 6. **Keyword filtering** (if filled): drop lines matching keywords (subject to threshold exemption)
 7. **Line-end digit stripping** (if enabled): strip trailing digits on long lines
 8. **Paragraph splitting** (if enabled): break long paragraphs
-9. **Smart line break / paragraph indent**: re-merge broken sentences, add paragraph indent, collapse extra blank lines
+9. **Smart line break / paragraph indent**: rejoin wrapped sentences, add paragraph indent, collapse excess blank lines; preserve or remove decorative separators according to the option without joining surrounding paragraphs
 
 ## Result card
 

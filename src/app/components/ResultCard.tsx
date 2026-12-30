@@ -2,7 +2,7 @@
 
 import "./resultCard.css";
 import { Button, Space, Tooltip, Card } from "antd";
-import { CopyOutlined, DownloadOutlined, SwapOutlined, ClearOutlined } from "@ant-design/icons";
+import { CopyOutlined, FileDoneOutlined, DownloadOutlined, SwapOutlined, ClearOutlined } from "@ant-design/icons";
 import { useTranslations } from "next-intl";
 import PreviewTextArea from "./PreviewTextArea";
 
@@ -68,15 +68,6 @@ interface ResultCardProps {
   className?: string;
 }
 
-/**
- * Output-side surface. Distinguished from the input side by an accent
- * indicator dot beside the title and a clear action hierarchy in the header
- * (transforms as text buttons, Copy as default, Export as solid primary).
- *
- * Callers always guard with `{result && (<ResultCard ...>)}`, so this component
- * assumes non-empty content. The translation progress / loading affordance is
- * handled by the surrounding TranslationProgressStrip.
- */
 const ResultCard = ({
   title,
   content,
@@ -101,7 +92,7 @@ const ResultCard = ({
     <Card
       title={
         <span className="upload-source-title">
-          <span className="result-card-dot" aria-hidden />
+          <FileDoneOutlined aria-hidden />
           <span>{displayTitle}</span>
         </span>
       }
@@ -122,11 +113,11 @@ const ResultCard = ({
               </Button>
             </Tooltip>
           )}
-          <Button size="small" icon={<CopyOutlined aria-hidden />} onClick={onCopy}>
+          <Button type="text" size="small" icon={<CopyOutlined aria-hidden />} onClick={onCopy}>
             {t("copy")}
           </Button>
           {onCopyNode && copyNodeLabel && (
-            <Button size="small" icon={<CopyOutlined aria-hidden />} onClick={onCopyNode}>
+            <Button type="text" size="small" icon={<CopyOutlined aria-hidden />} onClick={onCopyNode}>
               {copyNodeLabel}
             </Button>
           )}

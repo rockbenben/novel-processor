@@ -6,7 +6,7 @@ import { run } from "./task";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Button, ConfigProvider, Input, InputNumber, Typography, Space, Flex, App, Tooltip, Switch, Row, Col, Collapse, Divider, Progress, Segmented, Select, Card, Tag, theme } from "antd";
-import { ScissorOutlined, OrderedListOutlined, PlayCircleOutlined, ControlOutlined, UndoOutlined, WarningOutlined, FileTextOutlined } from "@ant-design/icons";
+import { ArrowUpOutlined, ScissorOutlined, OrderedListOutlined, PlayCircleOutlined, ControlOutlined, UndoOutlined, WarningOutlined, FileTextOutlined } from "@ant-design/icons";
 import {
   getFileTypePresetConfig,
 } from "@/app/utils";
@@ -65,6 +65,7 @@ const NovelProcessor = () => {
   const [maxFilterLineLength, setMaxFilterLineLength] = useLocalStorage<number>("novel-processor-maxFilterLineLength", 0);
   const [smartLineBreak, setSmartLineBreak] = useLocalStorage("novel-processor-smartLineBreak", true);
   const [enableIndent, setEnableIndent] = useLocalStorage("novel-processor-enableIndent", true);
+  const [removeSeparators, setRemoveSeparators] = useLocalStorage("novel-processor-removeSeparators", false);
   const [enableChapterSplit, setEnableChapterSplit] = useLocalStorage("novel-processor-enableChapterSplit", true);
   const [enableLineEndNumbers, setEnableLineEndNumbers] = useLocalStorage("novel-processor-enableLineEndNumbers", false);
   const [specialStart, setSpecialStart] = useLocalStorage("novel-processor-specialStart", "");
@@ -145,6 +146,7 @@ const NovelProcessor = () => {
     maxFilterLineLength !== 0 ||
     !smartLineBreak ||
     !enableIndent ||
+    removeSeparators ||
     !enableChapterSplit ||
     enableLineEndNumbers ||
     specialStart !== "" ||
@@ -170,6 +172,7 @@ const NovelProcessor = () => {
     setMaxFilterLineLength(0);
     setSmartLineBreak(true);
     setEnableIndent(true);
+    setRemoveSeparators(false);
     setEnableChapterSplit(true);
     setEnableLineEndNumbers(false);
     setSpecialStart("");
@@ -214,6 +217,7 @@ const NovelProcessor = () => {
         mergeDuplicateChapterTitles,
         removeDuplicateLines,
         enableIndent,
+        removeSeparators,
         specialStart,
       };
       const request = { source: input, action: "format" as const, conversion, options };
@@ -406,7 +410,10 @@ const NovelProcessor = () => {
                 <Switch size="small" disabled={processing || isFileProcessing || ruleDrawerOpen} checked={batchZip} onChange={setBatchZip} aria-label={t("zipFiles")} />
               </ToggleRow>
             )}
-            <Button type="primary" size="large" loading={processing} aria-busy={processing} disabled={isFileProcessing || ruleDrawerOpen || undefined} onClick={handleProcess} block icon={<PlayCircleOutlined aria-hidden />}>
+            <a className="flex items-center gap-2 self-start py-1 text-[var(--accent-text)] min-[992px]:hidden" href="#novel-options">
+              <ControlOutlined aria-hidden />{tCommon("configuration")}
+            </a>
+            <Button type="primary" size="large" id="novel-process" loading={processing} aria-busy={processing} disabled={isFileProcessing || ruleDrawerOpen || undefined} onClick={handleProcess} block icon={<PlayCircleOutlined aria-hidden />}>
               {tCommon("startProcess")}
             </Button>
             {/* Unmount open tooltips on clear so their window listeners release the previous book. */}
@@ -502,7 +509,9 @@ const NovelProcessor = () => {
         <Col xs={24} lg={10}>
           <ConfigProvider componentDisabled={processing}><Flex vertical gap="middle">
             <Card
-              title={tCommon("configuration")}
+              id="novel-options"
+              tabIndex={-1}
+              title={<span className="upload-source-title"><ControlOutlined aria-hidden />{tCommon("configuration")}</span>}
               extra={
                 <Button
                   type="text"
@@ -541,6 +550,9 @@ const NovelProcessor = () => {
                               <Switch size="small" checked={enableIndent} onChange={setEnableIndent} aria-label={t("indent")} />
                             </ToggleRow>
                           )}
+                          <ToggleRow label={t("removeSeparators")} hint={t("hintRemoveSeparators")}>
+                            <Switch size="small" checked={removeSeparators} onChange={setRemoveSeparators} aria-label={t("removeSeparators")} />
+                          </ToggleRow>
                           <ToggleRow label={t("paragraphSplit")} hint={t("hintParagraphSplit")}>
                             <Switch size="small" checked={enableParagraphSplit} onChange={setEnableParagraphSplit} aria-label={t("paragraphSplit")} />
                           </ToggleRow>
@@ -680,6 +692,9 @@ const NovelProcessor = () => {
               onOpenDrawer={() => setRuleDrawerOpen(true)}
               inactiveHint={conversionMode === "none" ? t("rulesInactiveHint") : undefined}
             />
+            <a className="flex items-center gap-2 self-start py-1 text-[var(--accent-text)] min-[992px]:hidden" href="#novel-process">
+              <ArrowUpOutlined aria-hidden />{tCommon("startProcess")}
+            </a>
           </Flex></ConfigProvider>
         </Col>
       </Row>
