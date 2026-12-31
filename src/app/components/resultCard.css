@@ -7,7 +7,7 @@
   transition: border-color 0.16s ease;
 }
 .result-card:has(.ant-input-borderless:focus-visible),
-.result-card:has(.ant-input-borderless:focus) {
+.result-card:has(.ant-input-borderless:focus-within) {
   border-color: var(--accent);
 }
 .result-card > .ant-card-body {
